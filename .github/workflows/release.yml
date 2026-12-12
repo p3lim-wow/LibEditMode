@@ -15,7 +15,12 @@ jobs:
       - name: Clone project
         uses: actions/checkout@v7
         with:
-          fetch-depth: 100
+          fetch-depth: 0 # required to find the previous tag
+
+      - name: Generate changelog
+        run: |
+          previous=$(git describe --tags --abbrev=0 HEAD~ 2>/dev/null || true)
+          git log --no-merges --format='- %s' "${previous:+$previous..}HEAD" > CHANGELOG.md
 
       - name: Package and release
         uses: BigWigsMods/packager@v2
