@@ -628,13 +628,17 @@ The `default` table must contain the following entries:
 * `y`: vertical offset from the anchor point _(number)_
 --]]
 function lib:AddFrame(frame, callback, default, name)
-	local selection = CreateFrame('Frame', nil, frame, 'EditModeSystemSelectionTemplate')
-	selection:SetAllPoints()
-	selection:Hide()
-	selection.system = createSystemInfo(frame, name)
-	setSelectionHandlers(selection)
+	local selection = lib.frameSelections[frame]
+	if not selection then
+		selection = CreateFrame('Frame', nil, frame, 'EditModeSystemSelectionTemplate')
+		selection:SetAllPoints()
+		selection:Hide()
+		setSelectionHandlers(selection)
 
-	lib.frameSelections[frame] = selection
+		lib.frameSelections[frame] = selection
+	end
+
+	selection.system = createSystemInfo(frame, name)
 	lib.frameCallbacks[frame] = callback
 	lib.frameDefaults[frame] = default
 
