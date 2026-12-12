@@ -31,9 +31,11 @@ function sliderMixin:Setup(data)
 	self.formatters = {}
 	self.formatters[MinimalSliderWithSteppersMixin.Label.Right] = CreateMinimalSliderFormatter(MinimalSliderWithSteppersMixin.Label.Right, data.formatter)
 
+	local minValue = data.minValue or 0
+	local maxValue = data.maxValue or 1
 	local stepSize = data.valueStep or 1
-	local steps = (data.maxValue - data.minValue) / stepSize
-	self.Slider:Init(data.get(lib:GetActiveLayoutName()) or data.default, data.minValue or 0, data.maxValue or 1, steps, self.formatters)
+	local steps = (maxValue - minValue) / stepSize
+	self.Slider:Init(data.get(lib:GetActiveLayoutName()) or data.default, minValue, maxValue, steps, self.formatters)
 	self.initInProgress = false
 end
 
