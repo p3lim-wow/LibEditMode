@@ -56,7 +56,7 @@ function checkboxMixin:OnCheckButtonClick()
 	self.checked = not self.checked
 	self.setting.set(lib:GetActiveLayoutName(), not not self.checked, false)
 
-	self:GetParent():GetParent():RefreshWidgets()
+	self:GetParent():GetParent():RefreshWidgets(true)
 end
 
 function checkboxMixin:SetEnabled(enabled)
