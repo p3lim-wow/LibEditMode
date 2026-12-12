@@ -202,14 +202,13 @@ local function getMagneticFrameInfos(selection)
 		return current
 	end
 
-	local horizontalInfo, verticalInfo
-	horizontalInfo = checkReplace(horizontalInfo, UIParent, 'LEFT', 'LEFT', myLeft - uiLeft, 0, true)
+	local horizontalInfo = checkReplace(nil, UIParent, 'LEFT', 'LEFT', myLeft - uiLeft, 0, true)
 	horizontalInfo = checkReplace(horizontalInfo, UIParent, 'RIGHT', 'RIGHT', myRight - uiRight, 0, true)
 	horizontalInfo = checkReplace(horizontalInfo, UIParent, 'CENTER', 'CENTER', myCenterX - uiCenterX, 0, true)
 	horizontalInfo = checkReplace(horizontalInfo, UIParent, 'LEFT', 'CENTER', myLeft - uiCenterX, 0, true)
 	horizontalInfo = checkReplace(horizontalInfo, UIParent, 'RIGHT', 'CENTER', myRight - uiCenterX, 0, true)
 
-	verticalInfo = checkReplace(verticalInfo, UIParent, 'TOP', 'TOP', myTop - uiTop, 0, false)
+	local verticalInfo = checkReplace(nil, UIParent, 'TOP', 'TOP', myTop - uiTop, 0, false)
 	verticalInfo = checkReplace(verticalInfo, UIParent, 'BOTTOM', 'BOTTOM', myBottom - uiBottom, 0, false)
 	verticalInfo = checkReplace(verticalInfo, UIParent, 'CENTER', 'CENTER', myCenterY - uiCenterY, 0, false)
 	verticalInfo = checkReplace(verticalInfo, UIParent, 'TOP', 'CENTER', myTop - uiCenterY, 0, false)
