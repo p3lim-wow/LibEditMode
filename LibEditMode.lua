@@ -384,6 +384,10 @@ local function onMouseDown(self) -- replacement for EditModeSystemMixin:SelectSy
 		return
 	end
 
+	if self.isSelected and internal.dialog and internal.dialog.selection == self and internal.dialog:IsShown() then
+		return
+	end
+
 	EventRegistry:TriggerEvent('EditModeExternal.hideDialog')
 	EditModeManagerFrame:ClearSelectedSystem() -- taint
 
