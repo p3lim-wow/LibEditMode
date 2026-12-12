@@ -149,10 +149,22 @@ local selectionMagnetismMixin, getSnapOffset, hideSnapPreview, updateSnapPreview
 		Mixin(selection, selectionMagnetismMixin)
 	end
 
+	-- add our frames when anyone asks for magnetic frames to snap to, for intercompatibility
+	EventRegistry:RegisterCallback('EditModeExternal.addMagneticFrames', function(_, magneticFrames)
+		if lib.hookVersion == MINOR then
+			for _, selection in next, lib.frameSelections do
+				if selection:IsVisible() and selection:HasValidSelectionRect() then
+					magneticFrames[selection] = true
+				end
+			end
+		end
+	end)
+
 	-- EditModeMagnetismManager's lookup methods only read state and return new tables, but they
 	-- only consider frames registered with the manager, and registering ours would taint Edit Mode.
-	-- Instead we call them on a proxy with its own list of magnetic frames (Blizzard's and ours),
-	-- which reads everything else (range, grid lines, UIParent bounds) from the real manager.
+	-- Instead we call them on a proxy with its own list of magnetic frames (Blizzard's and those
+	-- through the custom callback above), which reads everything else (range, grid lines, UIParent
+	-- bounds) from the real manager.
 	local magnetismProxy = setmetatable({magneticFrames = {}}, {__index = EditModeMagnetismManager})
 
 	local function getMagneticFrameInfos(selection)
@@ -167,11 +179,9 @@ local selectionMagnetismMixin, getSnapOffset, hideSnapPreview, updateSnapPreview
 			magneticFrames[frame] = true
 		end
 
-		for _, otherSelection in next, lib.frameSelections do
-			if otherSelection ~= selection and otherSelection:IsVisible() and otherSelection:HasValidSelectionRect() then
-				magneticFrames[otherSelection] = true
-			end
-		end
+		-- let all addons (including ourselves) add their frames
+		EventRegistry:TriggerEvent('EditModeExternal.addMagneticFrames', magneticFrames, selection)
+		magneticFrames[selection] = nil
 
 		return magnetismProxy:GetMagneticFrameInfos(selection)
 	end
