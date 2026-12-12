@@ -62,18 +62,13 @@ for _, mapName in next, {
 end
 
 local layoutNames = setmetatable(baseLayoutNames, {
-	__index = function(t, key)
-		if key > #baseLayoutNames then
+	__index = function(_, key)
+		if type(key) == 'number' and key > #baseLayoutNames then
 			-- the first indices are reserved for base layouts, and anything else are user-created,
 			-- although GetLayouts() doesn't return data for the base layouts, so we'll have to
 			-- substract and check
-			local layouts = lib.layoutCache
-			if (key - #baseLayoutNames) <= #layouts then
-				return layouts[key - #baseLayoutNames].layoutName
-			end
-		else
-			-- also work for 'Modern' and 'Classic'
-			rawget(t, key)
+			local layout = lib.layoutCache[key - #baseLayoutNames]
+			return layout and layout.layoutName
 		end
 	end
 })
