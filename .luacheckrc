@@ -29,6 +29,7 @@ read_globals = {
 	'CreateUnsecuredObjectPool',
 	'EditModeMagnetismManager',
 	'EditModeManagerFrame',
+	'EditModeSystemMixin',
 	'EditModeSystemSettingsDialog',
 	'EditModeUtil',
 	'EventRegistry',
