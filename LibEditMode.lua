@@ -448,13 +448,13 @@ local function onEditModeExit()
 	end
 end
 
-local function onEditModeChanged(_, layoutInfo)
+local function onEditModeChanged(_, layoutInfo, refreshLayouts)
 	local activeLayout = layoutInfo.activeLayout
 	if activeLayout ~= lib.activeLayout then
 		lib.activeLayout = activeLayout
 
 		-- update cache
-		lib.layoutCache = C_EditMode.GetLayouts().layouts
+		lib.layoutCache = not refreshLayouts and layoutInfo.layouts or C_EditMode.GetLayouts().layouts
 
 		-- trigger callbacks
 		for _, callback in next, lib.anonCallbacksLayout do
@@ -527,7 +527,7 @@ local function onEditModeLayoutChanged()
 				if index == (lib.activeLayout - #baseLayoutNames) then
 					-- the currently active layout was renamed, we trigger a layout update
 					lib.activeLayout = nil
-					onEditModeChanged(nil, layoutInfo)
+					onEditModeChanged(nil, layoutInfo, true)
 					return -- no need to proceed, the remaining tasks are already handled
 				end
 
@@ -542,9 +542,9 @@ end
 
 do -- deal with hooks and events
 	-- listen for layout changes
-	EventRegistry:RegisterFrameEventAndCallback('EDIT_MODE_LAYOUTS_UPDATED', function(...)
+	EventRegistry:RegisterFrameEventAndCallback('EDIT_MODE_LAYOUTS_UPDATED', function(_, layoutInfo)
 		if lib.hookVersion == MINOR then
-			onEditModeChanged(...)
+			onEditModeChanged(nil, layoutInfo)
 		end
 	end)
 
