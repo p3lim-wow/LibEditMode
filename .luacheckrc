@@ -61,7 +61,6 @@ read_globals = {
 
 	-- API
 	'CreateFrame',
-	'GetBuildInfo',
 	'InCombatLockdown',
 	'IsAltKeyDown',
 	'IsShiftKeyDown',
