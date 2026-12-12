@@ -451,10 +451,6 @@ end
 local function updateSnapPreview(selection)
 	hideSnapPreview()
 
-	if not (EditModeMagnetismManager and EditModeMagnetismManager.topLevelParentWidth) then
-		return
-	end
-
 	local pool = getSnapLinePool()
 	if not pool then
 		return
