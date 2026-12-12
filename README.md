@@ -11,6 +11,13 @@ It has feature parity with the systems Blizzard added to the Edit Mode, but limi
 For details on how to implement this in your own addon, please see the wiki:  
 <https://github.com/p3lim-wow/LibEditMode/wiki>
 
+### Known limitations
+
+- Positions and settings are stored by the addon using the library, so they're not part of shared/imported layouts
+- Snapping only positions the frame, it does not anchor to the frame it snapped to
+- Blizzard's frames can't snap to frames from this library
+- The library is inoperable during combat
+
 ## Feedback
 
 If you have a question, please use the [discussions section on GitHub](https://github.com/p3lim-wow/LibEditMode/discussions).  
