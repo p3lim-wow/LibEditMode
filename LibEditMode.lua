@@ -467,7 +467,7 @@ local function onEditModeChanged(_, layoutInfo)
 		end
 
 		-- update dialog
-		if internal.dialog and internal.dialog.selection then
+		if internal.dialog and internal.dialog.selection and internal.dialog:IsVisible() then
 			internal.dialog:Update(internal.dialog.selection)
 		end
 
