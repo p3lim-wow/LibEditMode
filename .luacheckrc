@@ -27,8 +27,10 @@ read_globals = {
 	-- FrameXML objects
 	'ColorPickerFrame',
 	'CreateUnsecuredObjectPool',
+	'EditModeMagnetismManager',
 	'EditModeManagerFrame',
 	'EditModeSystemSettingsDialog',
+	'EditModeUtil',
 	'EventRegistry',
 	'MinimalSliderWithSteppersMixin',
 	'UIParent',

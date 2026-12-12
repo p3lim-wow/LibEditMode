@@ -84,10 +84,393 @@ local function resetSelection()
 		end
 
 		if not lib.isEditing then
+			selection:SetScript('OnUpdate', nil)
 			selection:Hide()
 			selection.isSelected = false
 		else
 			selection:ShowHighlighted()
+		end
+	end
+end
+
+local function isSnapEnabled()
+	return EditModeManagerFrame and EditModeManagerFrame.IsSnapEnabled and EditModeManagerFrame:IsSnapEnabled()
+end
+
+local function getScaledSides(frame)
+	local left, bottom, width, height = frame:GetRect()
+	if not left then
+		return
+	end
+
+	local scale = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	return left * scale, (left + width) * scale, bottom * scale, (bottom + height) * scale
+end
+
+local function getScaledCenter(frame)
+	local centerX, centerY = frame:GetCenter()
+	if not centerX then
+		return
+	end
+
+	local scale = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	return centerX * scale, centerY * scale
+end
+
+for _, selection in next, lib.frameSelections do
+	selection.GetScaledSelectionSides = getScaledSides
+	selection.GetScaledSelectionCenter = getScaledCenter
+end
+
+local function getTargetSides(frame)
+	if frame.GetScaledSelectionSides then
+		local ok, left, right, bottom, top = pcall(frame.GetScaledSelectionSides, frame)
+		if ok and left then
+			return left, right, bottom, top
+		end
+	end
+
+	return getScaledSides(frame)
+end
+
+local DIAGONAL_CORNERS = {
+	TOPLEFT = 'BOTTOMRIGHT',
+	TOPRIGHT = 'BOTTOMLEFT',
+	BOTTOMLEFT = 'TOPRIGHT',
+	BOTTOMRIGHT = 'TOPLEFT',
+}
+
+local function isFrameAnchoredTo(frame, target, seen)
+	if not (frame and frame.GetNumPoints) then
+		return false
+	end
+
+	seen = seen or {}
+	if seen[frame] then
+		return false
+	end
+	seen[frame] = true
+
+	for i = 1, frame:GetNumPoints() do
+		local _, relativeTo = frame:GetPoint(i)
+		if relativeTo == target or isFrameAnchoredTo(relativeTo, target, seen) then
+			return true
+		end
+	end
+
+	return false
+end
+
+local function getMagneticFrameInfos(selection)
+	if not (isSnapEnabled() and EditModeMagnetismManager) then
+		return
+	end
+
+	local myLeft, myRight, myBottom, myTop = getScaledSides(selection)
+	if not myLeft then
+		return
+	end
+
+	local myCenterX, myCenterY = (myLeft + myRight) / 2, (myBottom + myTop) / 2
+	local uiLeft, uiBottom, uiWidth, uiHeight = UIParent:GetRect()
+	if not uiLeft then
+		return
+	end
+
+	local uiRight, uiTop = uiLeft + uiWidth, uiBottom + uiHeight
+	local uiCenterX, uiCenterY = uiLeft + uiWidth / 2, uiBottom + uiHeight / 2
+	local uiScale = UIParent:GetEffectiveScale()
+	local range = EditModeMagnetismManager.magnetismRange or 8
+
+	local function checkReplace(current, frame, point, relativePoint, distance, offset, isHorizontal)
+		local scaledDistance = math.abs(distance) * uiScale
+		if scaledDistance > range then
+			return current
+		end
+
+		if not current or scaledDistance < current.distance then
+			return {
+				frame = frame,
+				point = point,
+				relativePoint = relativePoint,
+				distance = scaledDistance,
+				offset = offset,
+				isHorizontal = isHorizontal,
+			}
+		end
+
+		return current
+	end
+
+	local horizontalInfo, verticalInfo
+	horizontalInfo = checkReplace(horizontalInfo, UIParent, 'LEFT', 'LEFT', myLeft - uiLeft, 0, true)
+	horizontalInfo = checkReplace(horizontalInfo, UIParent, 'RIGHT', 'RIGHT', myRight - uiRight, 0, true)
+	horizontalInfo = checkReplace(horizontalInfo, UIParent, 'CENTER', 'CENTER', myCenterX - uiCenterX, 0, true)
+	horizontalInfo = checkReplace(horizontalInfo, UIParent, 'LEFT', 'CENTER', myLeft - uiCenterX, 0, true)
+	horizontalInfo = checkReplace(horizontalInfo, UIParent, 'RIGHT', 'CENTER', myRight - uiCenterX, 0, true)
+
+	verticalInfo = checkReplace(verticalInfo, UIParent, 'TOP', 'TOP', myTop - uiTop, 0, false)
+	verticalInfo = checkReplace(verticalInfo, UIParent, 'BOTTOM', 'BOTTOM', myBottom - uiBottom, 0, false)
+	verticalInfo = checkReplace(verticalInfo, UIParent, 'CENTER', 'CENTER', myCenterY - uiCenterY, 0, false)
+	verticalInfo = checkReplace(verticalInfo, UIParent, 'TOP', 'CENTER', myTop - uiCenterY, 0, false)
+	verticalInfo = checkReplace(verticalInfo, UIParent, 'BOTTOM', 'CENTER', myBottom - uiCenterY, 0, false)
+
+	local grid = EditModeMagnetismManager.magneticGridLines
+	if grid then
+		if grid.vertical then
+			for _, gridX in next, grid.vertical do
+				horizontalInfo = checkReplace(horizontalInfo, UIParent, 'LEFT', 'LEFT', myLeft - gridX, gridX - uiLeft, true)
+				horizontalInfo = checkReplace(horizontalInfo, UIParent, 'RIGHT', 'RIGHT', myRight - gridX, gridX - uiRight, true)
+				horizontalInfo = checkReplace(horizontalInfo, UIParent, 'CENTER', 'CENTER', myCenterX - gridX, gridX - uiCenterX, true)
+			end
+		end
+
+		if grid.horizontal then
+			for _, gridY in next, grid.horizontal do
+				verticalInfo = checkReplace(verticalInfo, UIParent, 'TOP', 'TOP', myTop - gridY, gridY - uiTop, false)
+				verticalInfo = checkReplace(verticalInfo, UIParent, 'BOTTOM', 'BOTTOM', myBottom - gridY, gridY - uiBottom, false)
+				verticalInfo = checkReplace(verticalInfo, UIParent, 'CENTER', 'CENTER', myCenterY - gridY, gridY - uiCenterY, false)
+			end
+		end
+	end
+
+	local potentialHorizontalCorner, potentialVerticalCorner
+	local function checkFrame(target)
+		local oLeft, oRight, oBottom, oTop = getTargetSides(target)
+		if not oLeft then
+			return
+		end
+
+		if myTop >= oBottom and myBottom <= oTop then
+			if oRight < myLeft then
+				local distance = myLeft - oRight
+				horizontalInfo = checkReplace(horizontalInfo, target, 'LEFT', 'RIGHT', distance, 0, true)
+				potentialHorizontalCorner = checkReplace(potentialHorizontalCorner, target, 'LEFT', 'RIGHT', distance, 0, true)
+			elseif oLeft > myRight then
+				local distance = oLeft - myRight
+				horizontalInfo = checkReplace(horizontalInfo, target, 'RIGHT', 'LEFT', distance, 0, true)
+				potentialHorizontalCorner = checkReplace(potentialHorizontalCorner, target, 'RIGHT', 'LEFT', distance, 0, true)
+			end
+		end
+
+		if myRight >= oLeft and myLeft <= oRight then
+			if oBottom > myTop then
+				local distance = oBottom - myTop
+				verticalInfo = checkReplace(verticalInfo, target, 'TOP', 'BOTTOM', distance, 0, false)
+				potentialVerticalCorner = checkReplace(potentialVerticalCorner, target, 'TOP', 'BOTTOM', distance, 0, false)
+			elseif oTop < myBottom then
+				local distance = myBottom - oTop
+				verticalInfo = checkReplace(verticalInfo, target, 'BOTTOM', 'TOP', distance, 0, false)
+				potentialVerticalCorner = checkReplace(potentialVerticalCorner, target, 'BOTTOM', 'TOP', distance, 0, false)
+			end
+		end
+	end
+
+	if EditModeMagnetismManager.magneticFrames then
+		for frame in next, EditModeMagnetismManager.magneticFrames do
+			if frame ~= selection.parent and frame ~= selection and frame:IsVisible() and not isFrameAnchoredTo(frame, selection.parent) then
+				checkFrame(frame)
+			end
+		end
+	end
+
+	for otherFrame, otherSelection in next, lib.frameSelections do
+		if otherFrame ~= selection.parent and otherFrame:IsVisible() and otherSelection:IsVisible() and otherSelection.GetScaledSelectionSides and not isFrameAnchoredTo(otherFrame, selection.parent) then
+			checkFrame(otherSelection)
+		end
+	end
+
+	local myCorners = {
+		TOPLEFT = { x = myLeft, y = myTop },
+		TOPRIGHT = { x = myRight, y = myTop },
+		BOTTOMLEFT = { x = myLeft, y = myBottom },
+		BOTTOMRIGHT = { x = myRight, y = myBottom },
+	}
+	local maxCornerSq = range * range * 2
+
+	local function getCornerInfo(candidate)
+		if not candidate then
+			return
+		end
+
+		local oLeft, oRight, oBottom, oTop = getTargetSides(candidate.frame)
+		if not oLeft then
+			return
+		end
+
+		local targetCorners = {
+			TOPLEFT = { x = oLeft, y = oTop },
+			TOPRIGHT = { x = oRight, y = oTop },
+			BOTTOMLEFT = { x = oLeft, y = oBottom },
+			BOTTOMRIGHT = { x = oRight, y = oBottom },
+		}
+
+		local bestPoint, bestRelativePoint, bestSq
+		for myPoint, myPos in next, myCorners do
+			for targetPoint, targetPos in next, targetCorners do
+				if DIAGONAL_CORNERS[myPoint] ~= targetPoint then
+					local dx = (myPos.x - targetPos.x) * uiScale
+					local dy = (myPos.y - targetPos.y) * uiScale
+					local sq = dx * dx + dy * dy
+					if sq <= maxCornerSq and (not bestSq or sq < bestSq) then
+						bestPoint, bestRelativePoint, bestSq = myPoint, targetPoint, sq
+					end
+				end
+			end
+		end
+
+		if bestSq then
+			return {
+				frame = candidate.frame,
+				point = bestPoint,
+				relativePoint = bestRelativePoint,
+				distance = math.sqrt(bestSq),
+				offset = 0,
+				isHorizontal = candidate.isHorizontal,
+				isCornerSnap = true,
+			}
+		end
+	end
+
+	local horizontalCorner = getCornerInfo(potentialHorizontalCorner)
+	local verticalCorner = getCornerInfo(potentialVerticalCorner)
+	local cornerInfo
+	if horizontalCorner and (not verticalCorner or horizontalCorner.distance < verticalCorner.distance) then
+		cornerInfo = horizontalCorner
+	elseif verticalCorner then
+		cornerInfo = verticalCorner
+	end
+
+	if cornerInfo then
+		return { cornerInfo }
+	elseif horizontalInfo and horizontalInfo.frame == UIParent and verticalInfo and verticalInfo.frame == UIParent then
+		return { horizontalInfo, verticalInfo }
+	elseif horizontalInfo and (not verticalInfo or horizontalInfo.distance < verticalInfo.distance) then
+		return { horizontalInfo }
+	elseif verticalInfo then
+		return { verticalInfo }
+	end
+end
+
+local function applySnap(selection)
+	local infos = getMagneticFrameInfos(selection)
+	if not infos then
+		return
+	end
+
+	local myLeft, myRight, myBottom, myTop = getScaledSides(selection)
+	if not myLeft then
+		return
+	end
+
+	local cx, cy = (myLeft + myRight) / 2, (myBottom + myTop) / 2
+	local hw, hh = (myRight - myLeft) / 2, (myTop - myBottom) / 2
+	local uiLeft, uiBottom, uiWidth, uiHeight = UIParent:GetRect()
+	local uiRight, uiTop = uiLeft + uiWidth, uiBottom + uiHeight
+	local uiCenterX, uiCenterY = uiLeft + uiWidth / 2, uiBottom + uiHeight / 2
+
+	for _, info in next, infos do
+		if info.frame == UIParent then
+			if info.isHorizontal then
+				local targetX
+				if info.relativePoint == 'LEFT' then
+					targetX = uiLeft + info.offset
+				elseif info.relativePoint == 'RIGHT' then
+					targetX = uiRight + info.offset
+				else
+					targetX = uiCenterX + info.offset
+				end
+
+				if info.point == 'LEFT' then
+					cx = targetX + hw
+				elseif info.point == 'RIGHT' then
+					cx = targetX - hw
+				else
+					cx = targetX
+				end
+			else
+				local targetY
+				if info.relativePoint == 'TOP' then
+					targetY = uiTop + info.offset
+				elseif info.relativePoint == 'BOTTOM' then
+					targetY = uiBottom + info.offset
+				else
+					targetY = uiCenterY + info.offset
+				end
+
+				if info.point == 'TOP' then
+					cy = targetY - hh
+				elseif info.point == 'BOTTOM' then
+					cy = targetY + hh
+				else
+					cy = targetY
+				end
+			end
+		else
+			local oLeft, oRight, oBottom, oTop = getTargetSides(info.frame)
+			if oLeft then
+				if info.isCornerSnap then
+					local targetX = info.relativePoint:find('LEFT') and oLeft or oRight
+					local targetY = info.relativePoint:find('TOP') and oTop or oBottom
+					cx = info.point:find('LEFT') and (targetX + hw) or (targetX - hw)
+					cy = info.point:find('TOP') and (targetY - hh) or (targetY + hh)
+				elseif info.isHorizontal then
+					local targetX = info.relativePoint == 'RIGHT' and oRight or oLeft
+					cx = info.point == 'LEFT' and (targetX + hw) or (targetX - hw)
+				else
+					local targetY = info.relativePoint == 'TOP' and oTop or oBottom
+					cy = info.point == 'BOTTOM' and (targetY + hh) or (targetY - hh)
+				end
+			end
+		end
+	end
+
+	local parent = selection.parent
+	local scale = parent:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	parent:ClearAllPoints()
+	parent:SetPoint('CENTER', UIParent, 'BOTTOMLEFT', (cx - uiLeft) / scale, (cy - uiBottom) / scale)
+end
+
+local snapLinePool
+local function getSnapLinePool()
+	if not snapLinePool and EditModeUtil and EditModeUtil.CreateLinePool then
+		local container = CreateFrame('Frame', nil, UIParent)
+		container:SetFrameStrata('HIGH')
+		container:SetAllPoints(UIParent)
+		snapLinePool = EditModeUtil.CreateLinePool(container, 'MagnetismPreviewLineTemplate')
+	end
+
+	return snapLinePool
+end
+
+local function hideSnapPreview()
+	if snapLinePool then
+		snapLinePool:ReleaseAll()
+	end
+end
+
+local function updateSnapPreview(selection)
+	hideSnapPreview()
+
+	if not (EditModeMagnetismManager and EditModeMagnetismManager.topLevelParentWidth) then
+		return
+	end
+
+	local pool = getSnapLinePool()
+	if not pool then
+		return
+	end
+
+	local infos = getMagneticFrameInfos(selection)
+	if not infos then
+		return
+	end
+
+	for _, info in next, infos do
+		local anchors = EditModeMagnetismManager:GetPreviewLineAnchors(info)
+		for _, anchor in next, anchors do
+			local line = pool:Acquire()
+			line:Setup(info, anchor)
 		end
 	end
 end
@@ -100,6 +483,7 @@ local function onDragStart(self)
 
 	self:RegisterEvent('PLAYER_REGEN_DISABLED')
 	self.parent:StartMoving()
+	self:SetScript('OnUpdate', updateSnapPreview)
 end
 
 local function normalizePosition(frame)
@@ -171,6 +555,9 @@ local function updatePosition(selection, xDelta, yDelta)
 end
 
 local function onDragStop(self)
+	self:SetScript('OnUpdate', nil)
+	hideSnapPreview()
+
 	if InCombatLockdown() then
 		return
 	end
@@ -179,8 +566,9 @@ local function onDragStop(self)
 	parent:StopMovingOrSizing()
 	self:UnregisterEvent('PLAYER_REGEN_DISABLED')
 
-	-- TODO: snap position to grid
-	-- FrameXML/EditModeUtil.lua
+	if isSnapEnabled() then
+		applySnap(self)
+	end
 
 	updatePosition(self)
 end
@@ -220,6 +608,7 @@ end
 local function onEditModeExit()
 	lib.isEditing = false
 
+	hideSnapPreview()
 	resetDialogs()
 	resetSelection()
 
@@ -413,6 +802,8 @@ function lib:AddFrame(frame, callback, default, name)
 	selection:SetScript('OnDragStop', onDragStop)
 	selection:SetScript('OnEvent', onDragStop)
 	selection:Hide()
+	selection.GetScaledSelectionSides = getScaledSides
+	selection.GetScaledSelectionCenter = getScaledCenter
 
 	-- as of 11.2 the template requires a system name to work correctly
 	selection.system = {
