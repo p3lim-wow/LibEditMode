@@ -42,7 +42,6 @@ function expanderMixin:SetExpandedState(expanded)
 	local data = self.setting
 
 	self.expanded = expanded
-	data.set(lib:GetActiveLayoutName(), expanded, false)
 
 	local text = data.name
 	if data.expandedLabel and data.collapsedLabel then
@@ -55,12 +54,14 @@ function expanderMixin:SetExpandedState(expanded)
 
 	self.Label:SetText(text)
 	self.Divider:SetShown(not expanded)
-
-	self:GetParent():GetParent():RefreshWidgets()
 end
 
 function expanderMixin:OnMouseUp()
-	self:SetExpandedState(not self.expanded)
+	local expanded = not self.expanded
+	self.setting.set(lib:GetActiveLayoutName(), expanded, false)
+	self:SetExpandedState(expanded)
+
+	self:GetParent():GetParent():RefreshWidgets()
 end
 
 lib.internal:CreatePool(lib.SettingType.Expander, function()
