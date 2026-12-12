@@ -352,8 +352,9 @@ local function updatePosition(selection, xDelta, yDelta)
 
 	internal:TriggerCallback(parent, point, x, y)
 
-	if selection.isSelected then
-		getDialog():Update(selection, point, x, y)
+	local dialog = internal.dialog
+	if selection.isSelected and dialog and dialog.selection == selection and dialog:IsVisible() then
+		dialog:UpdatePosition(point, x, y)
 	end
 end
 

@@ -91,6 +91,11 @@ local function isDefaultPosition(parent)
 	return point == default.point and closeEnough(x, default.x) and closeEnough(y, default.y)
 end
 
+function dialogMixin:UpdatePosition(point, x, y)
+	self.Coords:Update(self.selection, point, x, y)
+	self.Buttons.ResetPositionButton:SetEnabled(not isDefaultPosition(self.selection.parent))
+end
+
 function dialogMixin:UpdateButtons()
 	local parent = self.selection.parent
 	local buttons, num = internal:GetFrameButtons(parent)
