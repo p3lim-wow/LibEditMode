@@ -122,7 +122,7 @@ lib.internal:CreatePool(lib.SettingType.Slider, function()
 	Mixin(frame, sliderMixin)
 
 	frame:SetHeight(32)
-	frame.Slider:SetWidth(200)
+	frame.Slider:SetWidth(180)
 	frame.Slider.MinText:Hide()
 	frame.Slider.MaxText:Hide()
 	frame.Label:SetPoint('LEFT')
