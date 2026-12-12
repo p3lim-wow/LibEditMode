@@ -745,13 +745,26 @@ function lib:AddFrameSettingsButtons(frame, buttons)
 	end
 end
 
---[[ LibEditMode:RefreshFrameSettings(_frame_) ![](https://img.shields.io/badge/function-blue)
+--[[ LibEditMode:RefreshFrameSettings(_frame_, _settings_) ![](https://img.shields.io/badge/function-blue)
 Refresh the dialog attached to the frame.
+
+* `settings`: an optional array of settings registered with [AddFrameSettings](#libeditmodeaddframesettingsframe-settings-).
+  Refreshes the values of those settings and updates widget visibility and enabled state.
+  Omit the array to rebuild the whole dialog, for example after replacing the settings list.
 --]]
-function lib:RefreshFrameSettings(frame)
+function lib:RefreshFrameSettings(frame, settings)
 	local selection = lib.frameSelections[frame]
 	if selection and internal.dialog and internal.dialog.selection == selection and internal.dialog:IsVisible() then
-		internal.dialog:Update(selection)
+		if settings then
+			if #settings == 0 then return end
+			local targets = {}
+			for _, setting in ipairs(settings) do
+				targets[setting] = true
+			end
+			internal.dialog:RefreshWidgets(false, targets)
+		else
+			internal.dialog:Update(selection)
+		end
 	end
 end
 
