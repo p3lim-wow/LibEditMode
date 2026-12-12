@@ -111,6 +111,11 @@ local function onEditReset(self)
 	self:ClearFocus()
 end
 
+local function onCombatStart(self)
+	-- OnKeyDown can't restore keyboard propagation during combat
+	self:SetPropagateKeyboardInput(true)
+end
+
 function internal:CreateCoords(parent)
 	local coords = Mixin(CreateFrame('Frame', nil, parent), coordsMixin)
 	coords:SetSize(256, 72)
@@ -118,6 +123,8 @@ function internal:CreateCoords(parent)
 	coords:SetFrameLevel(300)
 	coords:EnableMouse(true)
 	coords:SetScript('OnKeyDown', coords.OnKeyDown)
+	coords:SetScript('OnEvent', onCombatStart)
+	coords:RegisterEvent('PLAYER_REGEN_DISABLED')
 	coords:Hide()
 
 	local coordsBorder = CreateFrame('Frame', nil, coords, 'DialogBorderTranslucentTemplate')
