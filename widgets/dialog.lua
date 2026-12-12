@@ -34,10 +34,12 @@ function dialogMixin:Update(selection, point, x, y)
 	self:Layout()
 end
 
-function dialogMixin:RefreshWidgets(layoutIfVisibilityChanges)
+function dialogMixin:RefreshWidgets(layoutIfVisibilityChanges, targets)
 	local needsLayout = not layoutIfVisibilityChanges
 	for _, widget in next, self.Settings.widgets do
-		if widget.Refresh then
+		if targets and targets[widget.setting] then
+			widget:Setup(widget.setting)
+		elseif widget.Refresh then
 			local wasShown = not needsLayout and widget:IsShown()
 			widget:Refresh()
 			if not needsLayout and wasShown ~= widget:IsShown() then
