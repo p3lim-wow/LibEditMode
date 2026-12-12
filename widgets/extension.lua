@@ -18,7 +18,7 @@ function extensionMixin:Update(systemID, subSystemID)
 	self.systemID = systemID
 	self.subSystemID = subSystemID
 
-	internal.ReleaseAllPools()
+	internal:ReleaseAllPools()
 
 	local numSettings = self:UpdateSettings()
 	if numSettings == 0 then

@@ -18,19 +18,23 @@ local function acquire(self, parent)
 	return obj, new
 end
 
-local pools = {}
+lib.internal.pools = lib.internal.pools or {}
 function lib.internal:CreatePool(kind, creationFunc, resetterFunc)
+	if lib.internal.pools[kind] then
+		return
+	end
+
 	local pool = CreateUnsecuredObjectPool(creationFunc, resetterFunc)
 	pool.Acquire = acquire
-	pools[kind] = pool
+	lib.internal.pools[kind] = pool
 end
 
 function lib.internal:GetPool(kind)
-	return pools[kind]
+	return lib.internal.pools[kind]
 end
 
 function lib.internal:ReleaseAllPools()
-	for _, pool in next, pools do
+	for _, pool in next, lib.internal.pools do
 		pool:ReleaseAll()
 	end
 end

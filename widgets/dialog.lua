@@ -47,7 +47,7 @@ function dialogMixin:RefreshWidgets()
 end
 
 function dialogMixin:UpdateSettings()
-	internal.ReleaseAllPools()
+	internal:ReleaseAllPools()
 
 	self.Settings.widgets = table.wipe(self.Settings.widgets or {})
 

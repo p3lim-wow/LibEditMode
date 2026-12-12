@@ -12,6 +12,17 @@ else
 	end
 end
 
+if lib.internal then
+	-- hide existing dialogs and such when upgrading
+	if lib.internal.dialog then
+		lib.internal.dialog:Hide()
+	end
+
+	if lib.internal.extension then
+		lib.internal.extension:Hide()
+	end
+end
+
 lib.internal = {} -- internal methods, do not use directly
 local internal = lib.internal
 
@@ -93,6 +104,25 @@ local function resetSelection()
 	end
 end
 
+local function getDialog()
+	if not internal.dialog then
+		internal.dialog = internal:CreateDialog()
+		internal.dialog:HookScript('OnHide', function()
+			resetSelection()
+		end)
+	end
+
+	return internal.dialog
+end
+
+local function getExtension()
+	if not internal.extension then
+		internal.extension = internal:CreateExtension()
+	end
+
+	return internal.extension
+end
+
 -- snapping logic, reusing EditModeMagnetismManager and bits from EditModeSystemMixin
 local selectionMagnetismMixin, getSnapOffset, hideSnapPreview, updateSnapPreview; do
 	selectionMagnetismMixin = {}
@@ -144,10 +174,6 @@ local selectionMagnetismMixin, getSnapOffset, hideSnapPreview, updateSnapPreview
 		selectionMagnetismMixin[method] = EditModeSystemMixin[method]
 	end
 
-	-- inject mixin to existing selections
-	for _, selection in next, lib.frameSelections do
-		Mixin(selection, selectionMagnetismMixin)
-	end
 
 	-- add our frames when anyone asks for magnetic frames to snap to, for intercompatibility
 	EventRegistry:RegisterCallback('EditModeExternal.addMagneticFrames', function(_, magneticFrames)
@@ -332,7 +358,7 @@ local function updatePosition(selection, xDelta, yDelta)
 	internal:TriggerCallback(parent, point, x, y)
 
 	if selection.isSelected then
-		internal.dialog:Update(selection, point, x, y)
+		getDialog():Update(selection, point, x, y)
 	end
 end
 
@@ -369,11 +395,38 @@ local function onMouseDown(self) -- replacement for EditModeSystemMixin:SelectSy
 		self.parent:SetMovable(true)
 		self:ShowSelected(true)
 
-		if internal.dialog.selection ~= self then
-			internal.dialog:Reset()
+		local dialog = getDialog()
+		if dialog.selection ~= self then
+			dialog:Reset()
 		end
 
-		internal.dialog:Update(self)
+		dialog:Update(self)
+	end
+end
+
+-- as of 11.2 the selection template requires a system name to work correctly
+local function createSystemInfo(frame, name)
+	return {
+		GetSystemName = function()
+			return name or frame.editModeName or frame:GetName()
+		end
+	}
+end
+
+local function setSelectionHandlers(selection)
+	selection:SetScript('OnMouseDown', onMouseDown)
+	selection:SetScript('OnDragStart', onDragStart)
+	selection:SetScript('OnDragStop', onDragStop)
+	selection:SetScript('OnEvent', onDragStop)
+	Mixin(selection, selectionMagnetismMixin)
+end
+
+-- rebind selections created by older versions of the library
+for frame, selection in next, lib.frameSelections do
+	setSelectionHandlers(selection)
+
+	if not selection.system then
+		selection.system = createSystemInfo(frame)
 	end
 end
 
@@ -545,7 +598,7 @@ do -- deal with hooks and events
 			local isKnownSystem = lib.systemSettings[systemID] or lib.systemButtons[systemID]
 			local isKnownSubSystem = subSystemID and ((lib.subSystemSettings[systemID] and lib.subSystemSettings[systemID][subSystemID]) or (lib.subSystemButtons[systemID] and lib.subSystemButtons[systemID][subSystemID]))
 			if isKnownSystem or isKnownSubSystem then
-				internal.extension:Update(systemID, isKnownSubSystem and subSystemID or nil)
+				getExtension():Update(systemID, isKnownSubSystem and subSystemID or nil)
 			end
 		end
 	end)
@@ -559,8 +612,10 @@ end
 
 -- custom global callback hook that all addons that add custom dialogs should respond to
 EventRegistry:RegisterCallback('EditModeExternal.hideDialog', function()
-	resetDialogs()
-	resetSelection()
+	if lib.hookVersion == MINOR then
+		resetDialogs()
+		resetSelection()
+	end
 end)
 
 --[[ LibEditMode:AddFrame(_frame, callback, default_) ![](https://img.shields.io/badge/function-blue)
@@ -580,29 +635,16 @@ The `default` table must contain the following entries:
 function lib:AddFrame(frame, callback, default, name)
 	local selection = CreateFrame('Frame', nil, frame, 'EditModeSystemSelectionTemplate')
 	selection:SetAllPoints()
-	selection:SetScript('OnMouseDown', onMouseDown)
-	selection:SetScript('OnDragStart', onDragStart)
-	selection:SetScript('OnDragStop', onDragStop)
-	selection:SetScript('OnEvent', onDragStop)
 	selection:Hide()
-	Mixin(selection, selectionMagnetismMixin)
-
-	-- as of 11.2 the template requires a system name to work correctly
-	selection.system = {
-		GetSystemName = function()
-			return name or frame.editModeName or frame:GetName()
-		end
-	}
+	selection.system = createSystemInfo(frame, name)
+	setSelectionHandlers(selection)
 
 	lib.frameSelections[frame] = selection
 	lib.frameCallbacks[frame] = callback
 	lib.frameDefaults[frame] = default
 
 	if not internal.dialog then
-		internal.dialog = internal:CreateDialog()
-		internal.dialog:HookScript('OnHide', function()
-			resetSelection()
-		end)
+		getDialog()
 
 		-- fetch layout info in case EDIT_MODE_LAYOUTS_UPDATED already fired
 		if lib.layoutCache then
@@ -642,7 +684,7 @@ function lib:EnableFrameSetting(frame, settingName)
 		for _, setting in next, settings do
 			if setting.name == settingName then
 				setting.disabled = false
-				internal.dialog:Update(internal.dialog.selection)
+				lib:RefreshFrameSettings(frame)
 				break
 			end
 		end
@@ -661,7 +703,7 @@ function lib:DisableFrameSetting(frame, settingName)
 		for _, setting in next, settings do
 			if setting.name == settingName then
 				setting.disabled = true
-				internal.dialog:Update(internal.dialog.selection)
+				lib:RefreshFrameSettings(frame)
 				break
 			end
 		end
@@ -741,9 +783,7 @@ function lib:AddSystemSettings(systemID, settings, subSystemID)
 		end
 	end
 
-	if not internal.extension then
-		internal.extension = internal:CreateExtension()
-	end
+	getExtension()
 
 	-- fetch layout info in case EDIT_MODE_LAYOUTS_UPDATED already fired
 	if lib.layoutCache then
@@ -764,7 +804,7 @@ function lib:EnableSystemSetting(systemID, settingName, subSystemID)
 		for _, setting in next, settings do
 			if setting.name == settingName then
 				setting.disabled = false
-				internal.extension:Update(internal.extension.systemID, internal.extension.subSystemID)
+				internal:RefreshSystemSettings(systemID)
 				break
 			end
 		end
@@ -784,7 +824,7 @@ function lib:DisableSystemSetting(systemID, settingName, subSystemID)
 		for _, setting in next, settings do
 			if setting.name == settingName then
 				setting.disabled = true
-				internal.extension:Update(internal.extension.systemID, internal.extension.subSystemID)
+				internal:RefreshSystemSettings(systemID)
 				break
 			end
 		end
@@ -821,9 +861,7 @@ function lib:AddSystemSettingsButtons(systemID, buttons, subSystemID)
 		end
 	end
 
-	if not internal.extension then
-		internal.extension = internal:CreateExtension()
-	end
+	getExtension()
 
 	-- fetch layout info in case EDIT_MODE_LAYOUTS_UPDATED already fired
 	if lib.layoutCache then
@@ -936,6 +974,13 @@ end
 function internal:TriggerCallback(frame, ...)
 	if lib.frameCallbacks[frame] then
 		securecallfunction(lib.frameCallbacks[frame], frame, layoutNames[lib.activeLayout], ...)
+	end
+end
+
+function internal:RefreshSystemSettings(systemID)
+	local extension = internal.extension
+	if extension and extension.systemID == systemID and extension:IsVisible() then
+		extension:Update(extension.systemID, extension.subSystemID)
 	end
 end
 
