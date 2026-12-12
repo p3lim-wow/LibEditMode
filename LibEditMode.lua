@@ -642,9 +642,7 @@ function lib:AddFrame(frame, callback, default, name)
 		getDialog()
 
 		-- fetch layout info in case EDIT_MODE_LAYOUTS_UPDATED already fired
-		if lib.layoutCache then
-			onEditModeChanged(nil, C_EditMode.GetLayouts()) -- introduces a little latency
-		end
+		onEditModeChanged(nil, C_EditMode.GetLayouts()) -- introduces a little latency
 	end
 
 	if lib.isEditing then
@@ -781,9 +779,7 @@ function lib:AddSystemSettings(systemID, settings, subSystemID)
 	getExtension()
 
 	-- fetch layout info in case EDIT_MODE_LAYOUTS_UPDATED already fired
-	if lib.layoutCache then
-		onEditModeChanged(nil, C_EditMode.GetLayouts()) -- introduces a little latency
-	end
+	onEditModeChanged(nil, C_EditMode.GetLayouts()) -- introduces a little latency
 end
 
 --[[ LibEditMode:EnableSystemSetting(_systemID, settingName[, subSystemID]_) ![](https://img.shields.io/badge/function-blue)
@@ -859,9 +855,7 @@ function lib:AddSystemSettingsButtons(systemID, buttons, subSystemID)
 	getExtension()
 
 	-- fetch layout info in case EDIT_MODE_LAYOUTS_UPDATED already fired
-	if lib.layoutCache then
-		onEditModeChanged(nil, C_EditMode.GetLayouts()) -- introduces a little latency
-	end
+	onEditModeChanged(nil, C_EditMode.GetLayouts()) -- introduces a little latency
 end
 
 --[[ LibEditMode:RegisterCallback(_event, callback_) ![](https://img.shields.io/badge/function-blue)
