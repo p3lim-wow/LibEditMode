@@ -88,7 +88,7 @@ function colorPickerMixin:OnColorChanged(color)
 	self.colorInfo.b = b
 	self.colorInfo.opacity = a
 
-	self:GetParent():GetParent():RefreshWidgets()
+	self:GetParent():GetParent():RefreshWidgets(true)
 end
 
 function colorPickerMixin:SetEnabled(enabled)
