@@ -41,7 +41,7 @@ end
 local function set(data)
 	data.set(lib:GetActiveLayoutName(), data.value, false)
 
-	data.widget:GetParent():GetParent():RefreshWidgets()
+	data.widget:GetParent():GetParent():RefreshWidgets(true)
 end
 
 local dropdownMixin = {}

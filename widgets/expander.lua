@@ -61,7 +61,7 @@ function expanderMixin:OnMouseUp()
 	self.setting.set(lib:GetActiveLayoutName(), expanded, false)
 	self:SetExpandedState(expanded)
 
-	self:GetParent():GetParent():RefreshWidgets()
+	self:GetParent():GetParent():RefreshWidgets(true)
 end
 
 lib.internal:CreatePool(lib.SettingType.Expander, function()
