@@ -5,9 +5,10 @@ on:
       - master
     tags-ignore:
       - '**'
-    paths:
-      - '!.github/'
-      - '!scripts/'
+    paths-ignore:
+      - '.github/**'
+      - 'utils/**'
+      - 'README.md'
 
 jobs:
   alpha:
