@@ -674,11 +674,11 @@ function lib:AddFrameSettings(frame, settings)
 	lib.frameSettings[frame] = settings
 end
 
-local function refreshFrameSettingStates(frame)
+local function getFrameDialog(frame)
 	local selection = lib.frameSelections[frame]
 	local dialog = internal.dialog
 	if selection and dialog and dialog.selection == selection and dialog:IsVisible() then
-		dialog:RefreshWidgets(true)
+		return dialog, selection
 	end
 end
 
@@ -696,7 +696,10 @@ function lib:EnableFrameSetting(frame, settingName)
 		for _, setting in next, settings do
 			if setting.name == settingName then
 				setting.disabled = false
-				refreshFrameSettingStates(frame)
+				local dialog = getFrameDialog(frame)
+				if dialog then
+					dialog:RefreshWidgets(true)
+				end
 				break
 			end
 		end
@@ -717,7 +720,10 @@ function lib:DisableFrameSetting(frame, settingName)
 		for _, setting in next, settings do
 			if setting.name == settingName then
 				setting.disabled = true
-				refreshFrameSettingStates(frame)
+				local dialog = getFrameDialog(frame)
+				if dialog then
+					dialog:RefreshWidgets(true)
+				end
 				break
 			end
 		end
@@ -780,17 +786,17 @@ function lib:RefreshFrameSettings(frame, settings)
 		end
 	end
 
-	local selection = lib.frameSelections[frame]
-	if selection and internal.dialog and internal.dialog.selection == selection and internal.dialog:IsVisible() then
+	local dialog, selection = getFrameDialog(frame)
+	if dialog then
 		if settings then
 			if #settings == 0 then return end
 			local targets = {}
 			for _, setting in ipairs(settings) do
 				targets[setting] = true
 			end
-			internal.dialog:RefreshWidgets(true, targets)
+			dialog:RefreshWidgets(true, targets)
 		else
-			internal.dialog:Update(selection)
+			dialog:Update(selection)
 		end
 	end
 end
