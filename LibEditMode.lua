@@ -1133,6 +1133,11 @@ function internal:MoveParent(selection, x, y)
 end
 
 function internal:MoveParentToPoint(selection, point, x, y)
+	if InCombatLockdown() then
+		-- TODO: maybe add a warning?
+		return
+	end
+
 	selection.parent:ClearAllPoints()
 	selection.parent:SetPoint(point, x, y)
 
