@@ -565,7 +565,7 @@ local function onEditModeLayoutChanged()
 				if index == (lib.activeLayout - #baseLayoutNames) then
 					-- the currently active layout was renamed, we trigger a layout update
 					lib.activeLayout = nil
-					onEditModeChanged(nil, layoutInfo, true)
+					onEditModeChanged(nil, layoutInfo)
 					return -- no need to proceed, the remaining tasks are already handled
 				end
 
