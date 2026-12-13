@@ -40,11 +40,15 @@ end
 function dialogMixin:RefreshWidgets(layoutIfVisibilityChanges, targets)
 	local needsLayout = not layoutIfVisibilityChanges
 	for _, widget in next, self.Settings.widgets do
-		if targets and targets[widget.setting] then
-			widget:Setup(widget.setting)
-		elseif widget.Refresh then
+		local isTarget = targets and targets[widget.setting]
+		if isTarget or widget.Refresh then
 			local wasShown = not needsLayout and widget:IsShown()
-			widget:Refresh()
+			if isTarget then
+				widget:Setup(widget.setting)
+			else
+				widget:Refresh()
+			end
+
 			if not needsLayout and wasShown ~= widget:IsShown() then
 				needsLayout = true
 			end

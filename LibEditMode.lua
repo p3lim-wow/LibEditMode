@@ -782,7 +782,7 @@ function lib:RefreshFrameSettings(frame, settings)
 			for _, setting in ipairs(settings) do
 				targets[setting] = true
 			end
-			internal.dialog:RefreshWidgets(false, targets)
+			internal.dialog:RefreshWidgets(true, targets)
 		else
 			internal.dialog:Update(selection)
 		end
