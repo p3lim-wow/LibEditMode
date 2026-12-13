@@ -525,13 +525,21 @@ local function onEditModeLayoutChanged()
 	local layouts = layoutInfo.layouts
 
 	if #layouts > #lib.layoutCache then
-		-- a layout was created
+		-- a layout was created, which isn't necessarily the last one since the game sorts them by
+		-- type (account before character), so find the one with a name we haven't seen before
+
+		local oldNames = {}
+		for _, layout in next, lib.layoutCache do
+			oldNames[layout.layoutName] = true
+		end
 
 		for index, layout in next, layouts do
-			if not lib.layoutCache[index] then
+			if not oldNames[layout.layoutName] then
 				for _, callback in next, lib.anonCallbacksCreate do
 					securecallfunction(callback, layout.layoutName, index, lib._layoutCopySource and lib._layoutCopySource.layoutName)
 				end
+
+				break
 			end
 		end
 
