@@ -35,6 +35,8 @@ read_globals = {
 	'EditModeUtil',
 	'EventRegistry',
 	'MinimalSliderWithSteppersMixin',
+	'ResizeLayoutMixin',
+	'ScrollUtil',
 	'UIParent',
 	'SettingsTooltip',
 	'DefaultTooltipMixin',

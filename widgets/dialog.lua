@@ -19,9 +19,17 @@ local CENTER = {
 
 local internal = lib.internal
 
+local MIN_SCROLL_HEIGHT = 100
+local MAX_DIALOG_HEIGHT = 600
+local SCROLL_BAR_GUTTER = 16 -- room reserved for the scroll bar when the settings overflow
+
 -- replica of EditModeSystemSettingsDialog
 local dialogMixin = {}
 function dialogMixin:Update(selection, point, x, y)
+	if self.selection ~= selection then
+		self.SettingsScroll:SetVerticalScroll(0)
+	end
+
 	self.selection = selection
 
 	self.Coords:Update(selection, point, x, y)
@@ -35,6 +43,24 @@ function dialogMixin:Update(selection, point, x, y)
 	self:Show()
 	self.skipLayoutOnShow = skipLayoutOnShow
 	self:Layout()
+end
+
+function dialogMixin:Layout()
+	-- fit the scroll frame to the settings, but cap its height so the dialog stays within
+	-- MAX_DIALOG_HEIGHT, and never grows beyond the screen (including the coords frame above it)
+	local settings = self.Settings
+	settings:Layout()
+
+	local scroll = self.SettingsScroll
+	scroll:SetSize(settings:GetSize())
+	ResizeLayoutMixin.Layout(self)
+
+	local maxHeight = math.min(MAX_DIALOG_HEIGHT, UIParent:GetHeight() - self.Coords:GetHeight() - 20)
+	local overflow = self:GetHeight() - maxHeight
+	if overflow > 0 then
+		scroll:SetSize(settings:GetWidth() + SCROLL_BAR_GUTTER, math.max(settings:GetHeight() - overflow, MIN_SCROLL_HEIGHT))
+		ResizeLayoutMixin.Layout(self)
+	end
 end
 
 function dialogMixin:RefreshWidgets(layoutIfVisibilityChanges, targets)
@@ -211,9 +237,26 @@ function internal:CreateDialog()
 	end)
 	dialog.Close = dialogClose
 
-	local dialogSettings = CreateFrame('Frame', nil, dialog, 'VerticalLayoutFrame')
-	dialogSettings:SetPoint('TOP', dialogTitle, 'BOTTOM', 0, -12)
+	local dialogScroll = CreateFrame('ScrollFrame', nil, dialog)
+	dialogScroll:SetPoint('TOP', dialogTitle, 'BOTTOM', 0, -12)
+	dialog.SettingsScroll = dialogScroll
+
+	-- widgets call RefreshWidgets on their grandparent, which is now this scroll frame
+	dialogScroll.RefreshWidgets = function(_, ...)
+		return dialog:RefreshWidgets(...)
+	end
+
+	local dialogScrollBar = CreateFrame('EventFrame', nil, dialogScroll, 'MinimalScrollBar')
+	dialogScrollBar:SetPoint('TOPRIGHT', dialogScroll)
+	dialogScrollBar:SetPoint('BOTTOMRIGHT', dialogScroll)
+	dialogScrollBar:SetHideIfUnscrollable(true)
+	ScrollUtil.InitScrollFrameWithScrollBar(dialogScroll, dialogScrollBar)
+	dialogScrollBar:Update()
+	dialogScroll.ScrollBar = dialogScrollBar
+
+	local dialogSettings = CreateFrame('Frame', nil, dialogScroll, 'VerticalLayoutFrame')
 	dialogSettings.spacing = 2
+	dialogScroll:SetScrollChild(dialogSettings)
 	dialog.Settings = dialogSettings
 
 	local resetSettingsButton = CreateFrame('Button', nil, dialogSettings, 'EditModeSystemSettingsDialogButtonTemplate')
@@ -227,7 +270,7 @@ function internal:CreateDialog()
 	dialogSettings.Divider = divider
 
 	local dialogButtons = CreateFrame('Frame', nil, dialog, 'VerticalLayoutFrame')
-	dialogButtons:SetPoint('TOP', dialogSettings, 'BOTTOM', 0, -12)
+	dialogButtons:SetPoint('TOP', dialogScroll, 'BOTTOM', 0, -12)
 	dialogButtons.spacing = 2
 	dialog.Buttons = dialogButtons
 
