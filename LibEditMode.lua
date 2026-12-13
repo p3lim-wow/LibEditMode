@@ -207,9 +207,16 @@ local selectionMagnetismMixin, getSnapOffset, hideSnapPreview, updateSnapPreview
 		return magnetismProxy:GetMagneticFrameInfos(selection)
 	end
 
-	local function getPointPosition(point, left, right, bottom, top)
-		local x = (point:find('LEFT') and left) or (point:find('RIGHT') and right) or (left + right) / 2
-		local y = (point:find('TOP') and top) or (point:find('BOTTOM') and bottom) or (bottom + top) / 2
+	-- mirrors EditModeSystemMixin:GetLeftOffset() and friends, which pad the selection edges outwards
+	local SELECTION_PADDING = 2
+
+	local function getScaledPadding(frame)
+		return SELECTION_PADDING * frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	end
+
+	local function getPointPosition(point, left, right, bottom, top, padding)
+		local x = (point:find('LEFT') and left - padding) or (point:find('RIGHT') and right + padding) or (left + right) / 2
+		local y = (point:find('TOP') and top + padding) or (point:find('BOTTOM') and bottom - padding) or (bottom + top) / 2
 		return x, y
 	end
 
@@ -222,18 +229,22 @@ local selectionMagnetismMixin, getSnapOffset, hideSnapPreview, updateSnapPreview
 		end
 
 		local left, right, bottom, top = selection:GetScaledSelectionSides()
+		local padding = getScaledPadding(selection)
 		local offsetX, offsetY = 0, 0
 		for _, info in next, infos do
+			-- UIParent (which grid lines are relative to) has no selection to pad
 			local targetLeft, targetRight, targetBottom, targetTop
+			local targetPadding = 0
 			if info.frame == UIParent then
 				local uiLeft, uiBottom, uiWidth, uiHeight = UIParent:GetRect()
 				targetLeft, targetRight, targetBottom, targetTop = uiLeft, uiLeft + uiWidth, uiBottom, uiBottom + uiHeight
 			else
 				targetLeft, targetRight, targetBottom, targetTop = info.frame:GetScaledSelectionSides()
+				targetPadding = getScaledPadding(info.frame)
 			end
 
-			local x, y = getPointPosition(info.point, left, right, bottom, top)
-			local targetX, targetY = getPointPosition(info.relativePoint, targetLeft, targetRight, targetBottom, targetTop)
+			local x, y = getPointPosition(info.point, left, right, bottom, top, padding)
+			local targetX, targetY = getPointPosition(info.relativePoint, targetLeft, targetRight, targetBottom, targetTop, targetPadding)
 			if info.isCornerSnap then
 				offsetX, offsetY = targetX - x, targetY - y
 			elseif info.isHorizontal then
