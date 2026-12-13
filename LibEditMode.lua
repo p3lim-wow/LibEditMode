@@ -1,4 +1,4 @@
-local MINOR = 19
+local MINOR = 20
 
 local _, ns = ...
 local lib

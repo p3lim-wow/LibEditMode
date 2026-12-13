@@ -3,7 +3,7 @@ local lib
 if ns.LibEditMode then
 	lib = ns.LibEditMode
 else
-	local MINOR = 19
+	local MINOR = 20
 	local prevMinor
 	lib, prevMinor = LibStub('LibEditMode')
 	if prevMinor > MINOR then
