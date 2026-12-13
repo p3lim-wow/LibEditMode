@@ -129,10 +129,6 @@ function dialogMixin:ClearEditFocus()
 	end
 end
 
-local function closeEnough(a, b)
-	return math.abs(a - b) < 0.01
-end
-
 local function isDefaultPosition(parent)
 	local point, _, _, x, y = parent:GetPoint()
 	local default = lib:GetFrameDefaultPosition(parent)
@@ -140,9 +136,10 @@ local function isDefaultPosition(parent)
 		default = CopyTable(CENTER)
 	end
 
-	-- the position is rounded, so the default has to be too
+	-- round both to the frame's precision, which also drops any float imprecision from GetPoint
+	x, y = internal:RoundPosition(parent, x, y)
 	local defaultX, defaultY = internal:RoundPosition(parent, default.x, default.y)
-	return point == default.point and closeEnough(x, defaultX) and closeEnough(y, defaultY)
+	return point == default.point and x == defaultX and y == defaultY
 end
 
 function dialogMixin:UpdatePosition(point, x, y)
