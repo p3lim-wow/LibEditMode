@@ -689,6 +689,8 @@ Enables a setting on a frame.
 * `settingName`: a setting already registered with [AddFrameSettings](#libeditmodeaddframesettingsframe-settings-)
 
 Only the visibility and enabled state of the settings are refreshed, use [RefreshFrameSettings](#libeditmoderefreshframesettingsframe-settings-) to also refresh their values.
+
+This replaces the setting's `disabled` field, including a `disabled` function.
 --]]
 function lib:EnableFrameSetting(frame, settingName)
 	local settings = internal:GetFrameSettings(frame)
@@ -713,6 +715,8 @@ Disables a setting on a frame.
 * `settingName`: a setting already registered with [AddFrameSettings](#libeditmodeaddframesettingsframe-settings-)
 
 Only the visibility and enabled state of the settings are refreshed, use [RefreshFrameSettings](#libeditmoderefreshframesettingsframe-settings-) to also refresh their values.
+
+This replaces the setting's `disabled` field, including a `disabled` function.
 --]]
 function lib:DisableFrameSetting(frame, settingName)
 	local settings = internal:GetFrameSettings(frame)
@@ -843,6 +847,8 @@ Enables a setting on a frame.
 * `systemID`: the ID of a system registered with the Edit Mode. See [`Enum.EditModeSystem`](https://warcraft.wiki.gg/wiki/EDIT_MODE_LAYOUTS_UPDATED).
 * `settingName`: a setting already registered with [AddSystemSettings](#libeditmodeaddsystemsettingssystemid-settings-)
 * `subSystemID`: optional ID of a subsystem of a system registered with the Edit Mode. See [`Enum.EditMode...SystemIndices`](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/EditModeManagerConstantsDocumentation.lua).
+
+This replaces the setting's `disabled` field, including a `disabled` function.
 --]]
 function lib:EnableSystemSetting(systemID, settingName, subSystemID)
 	local settings = internal:GetSystemSettings(systemID, subSystemID)
@@ -863,6 +869,8 @@ Disables a setting on a frame.
 * `systemID`: the ID of a system registered with the Edit Mode. See [`Enum.EditModeSystem`](https://warcraft.wiki.gg/wiki/EDIT_MODE_LAYOUTS_UPDATED).
 * `settingName`: a setting already registered with [AddSystemSettings](#libeditmodeaddsystemsettingssystemid-settings-)
 * `subSystemID`: optional ID of a subsystem of a system registered with the Edit Mode. See [`Enum.EditMode...SystemIndices`](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/EditModeManagerConstantsDocumentation.lua).
+
+This replaces the setting's `disabled` field, including a `disabled` function.
 --]]
 function lib:DisableSystemSetting(systemID, settingName, subSystemID)
 	local settings = internal:GetSystemSettings(systemID, subSystemID)
