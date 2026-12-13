@@ -13,8 +13,16 @@ end
 
 local internal = lib.internal
 
+local MIN_SCROLL_HEIGHT = 100
+local MAX_EXTENSION_HEIGHT = 400
+local SCROLL_BAR_GUTTER = 16 -- room reserved for the scroll bar when the settings overflow
+
 local extensionMixin = {}
 function extensionMixin:Update(systemID, subSystemID)
+	if self.systemID ~= systemID or self.subSystemID ~= subSystemID then
+		self.SettingsScroll:SetVerticalScroll(0)
+	end
+
 	self.systemID = systemID
 	self.subSystemID = subSystemID
 
@@ -26,7 +34,7 @@ function extensionMixin:Update(systemID, subSystemID)
 		self.Buttons:SetPoint('TOP', 0, -20)
 	else
 		self.Buttons:ClearAllPoints()
-		self.Buttons:SetPoint('TOP', self.Settings, 'BOTTOM', 0, -2)
+		self.Buttons:SetPoint('TOP', self.SettingsScroll, 'BOTTOM', 0, -2)
 	end
 
 	self:UpdateButtons(numSettings)
@@ -37,6 +45,23 @@ function extensionMixin:Update(systemID, subSystemID)
 	self:Show()
 	self.skipLayoutOnShow = skipLayoutOnShow
 	self:Layout()
+end
+
+function extensionMixin:Layout()
+	-- fit the scroll frame to the settings, but cap its height so the extension stays within
+	-- MAX_EXTENSION_HEIGHT
+	local settings = self.Settings
+	settings:Layout()
+
+	local scroll = self.SettingsScroll
+	scroll:SetSize(settings:GetSize())
+	ResizeLayoutMixin.Layout(self)
+
+	local overflow = self:GetHeight() - MAX_EXTENSION_HEIGHT
+	if overflow > 0 then
+		scroll:SetSize(settings:GetWidth() + SCROLL_BAR_GUTTER, math.max(settings:GetHeight() - overflow, MIN_SCROLL_HEIGHT))
+		ResizeLayoutMixin.Layout(self)
+	end
 end
 
 function extensionMixin:RefreshWidgets(layoutIfVisibilityChanges, targets)
@@ -80,7 +105,7 @@ function extensionMixin:UpdateSettings()
 		end
 	end
 
-	self.Settings.ignoreInLayout = isEmpty
+	self.SettingsScroll.ignoreInLayout = isEmpty
 	self.Settings.ResetButton.layoutIndex = num + 1
 	self.Settings.ResetButton.ignoreInLayout = isEmpty
 	self.Settings.ResetButton:SetEnabled(not isEmpty)
@@ -139,9 +164,26 @@ function internal:CreateExtension()
 	extensionBorder.ignoreInLayout = true
 	extension.Border = extensionBorder
 
-	local extensionSettings = CreateFrame('Frame', nil, extension, 'VerticalLayoutFrame')
-	extensionSettings:SetPoint('TOP', 0, -15)
+	local extensionScroll = CreateFrame('ScrollFrame', nil, extension)
+	extensionScroll:SetPoint('TOP', 0, -15)
+	extension.SettingsScroll = extensionScroll
+
+	-- widgets call RefreshWidgets on their grandparent, which is now this scroll frame
+	extensionScroll.RefreshWidgets = function(_, ...)
+		return extension:RefreshWidgets(...)
+	end
+
+	local extensionScrollBar = CreateFrame('EventFrame', nil, extensionScroll, 'MinimalScrollBar')
+	extensionScrollBar:SetPoint('TOPRIGHT', extensionScroll)
+	extensionScrollBar:SetPoint('BOTTOMRIGHT', extensionScroll)
+	extensionScrollBar:SetHideIfUnscrollable(true)
+	ScrollUtil.InitScrollFrameWithScrollBar(extensionScroll, extensionScrollBar)
+	extensionScrollBar:Update()
+	extensionScroll.ScrollBar = extensionScrollBar
+
+	local extensionSettings = CreateFrame('Frame', nil, extensionScroll, 'VerticalLayoutFrame')
 	extensionSettings.spacing = 2
+	extensionScroll:SetScrollChild(extensionSettings)
 	extension.Settings = extensionSettings
 
 	local resetSettingsButton = CreateFrame('Button', nil, extensionSettings, 'EditModeSystemSettingsDialogButtonTemplate')
