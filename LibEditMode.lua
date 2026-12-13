@@ -669,7 +669,7 @@ The `default` table can optionally contain the following entries:
 
 * `precision`: number of decimal places the `x` and `y` offsets are rounded to whenever the frame is moved, defaults to `0` (whole numbers) _(number)_
 
-Rounding only applies to the offsets, so an offset of whole numbers is only pixel perfect if the anchor points of both the frame and its parent also align with the pixel grid.
+Rounding only applies to the offsets, so an offset of whole numbers is only pixel perfect if the anchor points of both the frame and its parent also align with the pixel grid. For true pixel alignment on retail, use `SetRoundLayoutToNearestPixel` on the frame.
 --]]
 function lib:AddFrame(frame, callback, default, name)
 	if type(frame) ~= 'table' or type(frame.GetObjectType) ~= 'function' then
