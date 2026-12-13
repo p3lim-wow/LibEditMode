@@ -492,7 +492,11 @@ local function onEditModeChanged(_, layoutInfo, refreshLayouts)
 		lib.activeLayout = activeLayout
 
 		-- update cache
-		lib.layoutCache = not refreshLayouts and layoutInfo.layouts or C_EditMode.GetLayouts().layouts
+		if refreshLayouts then
+			lib.layoutCache = C_EditMode.GetLayouts().layouts
+		else
+			lib.layoutCache = layoutInfo.layouts
+		end
 
 		-- trigger callbacks
 		for _, callback in next, lib.anonCallbacksLayout do
@@ -582,7 +586,8 @@ do -- deal with hooks and events
 	-- listen for layout changes
 	EventRegistry:RegisterFrameEventAndCallback('EDIT_MODE_LAYOUTS_UPDATED', function(_, layoutInfo)
 		if lib.hookVersion == MINOR then
-			onEditModeChanged(nil, layoutInfo)
+			-- Blizzard keeps and modifies this payload, don't cache it
+			onEditModeChanged(nil, layoutInfo, true)
 		end
 	end)
 
