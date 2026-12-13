@@ -761,6 +761,19 @@ Refresh the dialog attached to the frame.
   Omit the array to rebuild the whole dialog, for example after replacing the settings list.
 --]]
 function lib:RefreshFrameSettings(frame, settings)
+	if settings ~= nil then
+		-- catch a single setting passed without wrapping it in an array
+		if type(settings) ~= 'table' or settings.kind ~= nil then
+			error('settings must be an array of setting tables', 2)
+		end
+
+		for _, setting in ipairs(settings) do
+			if type(setting) ~= 'table' then
+				error('settings must be an array of setting tables', 2)
+			end
+		end
+	end
+
 	local selection = lib.frameSelections[frame]
 	if selection and internal.dialog and internal.dialog.selection == selection and internal.dialog:IsVisible() then
 		if settings then
