@@ -691,6 +691,10 @@ function lib:AddFrame(frame, callback, default, name)
 		error('callback must be a function', 2)
 	elseif default ~= nil and type(default) ~= 'table' then
 		error('default must be a table', 2)
+	elseif default and type(default.point) ~= 'string' then
+		error('default.point must be a string', 2)
+	elseif default and (type(default.x) ~= 'number' or type(default.y) ~= 'number') then
+		error('default.x and default.y must be numbers', 2)
 	elseif default and default.precision ~= nil and (type(default.precision) ~= 'number' or default.precision < 0 or default.precision % 1 ~= 0) then
 		error('default.precision must be a non-negative integer', 2)
 	end
@@ -808,7 +812,9 @@ Register extra button that will be displayed in a dialog attached to the frame i
 * `data`: [ButtonObject](Types#buttonobject) _(table)_
 --]]
 function lib:AddFrameSettingsButton(frame, data)
-	if type(data) ~= 'table' then
+	if not lib.frameSelections[frame] then
+		error('frame must be registered', 2)
+	elseif type(data) ~= 'table' then
 		error('data must be a table', 2)
 	end
 
@@ -826,7 +832,9 @@ Register extra buttons that will be displayed in a dialog attached to the frame 
 * `buttons`: table containing [ButtonObject](Types#buttonobject) entries _(table, number indexed)_
 --]]
 function lib:AddFrameSettingsButtons(frame, buttons)
-	if type(buttons) ~= 'table' then
+	if not lib.frameSelections[frame] then
+		error('frame must be registered', 2)
+	elseif type(buttons) ~= 'table' then
 		error('buttons must be a table', 2)
 	end
 
@@ -1042,8 +1050,11 @@ end)
 ```
 --]]
 function lib:RegisterCallback(event, callback)
-	assert(event and type(event) == 'string', 'event must be a string')
-	assert(callback and type(callback) == 'function', 'callback must be a function')
+	if type(event) ~= 'string' then
+		error('event must be a string', 2)
+	elseif type(callback) ~= 'function' then
+		error('callback must be a function', 2)
+	end
 
 	if event == 'enter' then
 		table.insert(lib.anonCallbacksEnter, callback)
@@ -1063,7 +1074,7 @@ function lib:RegisterCallback(event, callback)
 	elseif event == 'delete' then
 		table.insert(lib.anonCallbacksDelete, callback)
 	else
-		error('invalid callback event "' .. event .. '"')
+		error('invalid callback event "' .. event .. '"', 2)
 	end
 end
 
