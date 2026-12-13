@@ -402,7 +402,7 @@ local function onMouseDown(self) -- replacement for EditModeSystemMixin:SelectSy
 	end
 
 	EventRegistry:TriggerEvent('EditModeExternal.hideDialog')
-	EditModeManagerFrame:ClearSelectedSystem() -- taint
+	EditModeManagerFrame:ClearSelectedSystem() -- would taint in combat, but we guard against it
 
 	self.parent:SetMovable(true)
 	self:ShowSelected(true)
