@@ -674,6 +674,14 @@ function lib:AddFrameSettings(frame, settings)
 	lib.frameSettings[frame] = settings
 end
 
+local function refreshFrameSettingStates(frame)
+	local selection = lib.frameSelections[frame]
+	local dialog = internal.dialog
+	if selection and dialog and dialog.selection == selection and dialog:IsVisible() then
+		dialog:RefreshWidgets(true)
+	end
+end
+
 --[[ LibEditMode:EnableFrameSetting(_frame, settingName_) ![](https://img.shields.io/badge/function-blue)
 Enables a setting on a frame.
 
@@ -686,7 +694,7 @@ function lib:EnableFrameSetting(frame, settingName)
 		for _, setting in next, settings do
 			if setting.name == settingName then
 				setting.disabled = false
-				lib:RefreshFrameSettings(frame)
+				refreshFrameSettingStates(frame)
 				break
 			end
 		end
@@ -705,7 +713,7 @@ function lib:DisableFrameSetting(frame, settingName)
 		for _, setting in next, settings do
 			if setting.name == settingName then
 				setting.disabled = true
-				lib:RefreshFrameSettings(frame)
+				refreshFrameSettingStates(frame)
 				break
 			end
 		end
