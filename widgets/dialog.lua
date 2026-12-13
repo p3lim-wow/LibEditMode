@@ -29,8 +29,11 @@ function dialogMixin:Update(selection, point, x, y)
 	self:UpdateSettings()
 	self:UpdateButtons()
 
-	-- show and update layout
+	-- Layout once, after showing the dialog.
+	local skipLayoutOnShow = self.skipLayoutOnShow
+	self.skipLayoutOnShow = true
 	self:Show()
+	self.skipLayoutOnShow = skipLayoutOnShow
 	self:Layout()
 end
 
