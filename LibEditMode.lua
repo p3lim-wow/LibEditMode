@@ -349,6 +349,28 @@ local function normalizePosition(frame)
 	return point, x / scale, y / scale
 end
 
+local function round(value, decimals)
+	if math.round then
+		value = math.round(value, decimals)
+	else
+		-- math.round is not available on all clients
+		local multiplier = 10 ^ decimals
+		value = Round(value * multiplier) / multiplier
+	end
+
+	return value + 0 -- avoid -0
+end
+
+local function getPrecision(frame)
+	local default = lib.frameDefaults[frame]
+	return default and default.precision or 0
+end
+
+local function roundPosition(frame, x, y)
+	local precision = getPrecision(frame)
+	return round(x, precision), round(y, precision)
+end
+
 local function updatePosition(selection, xDelta, yDelta)
 	if InCombatLockdown() then
 		-- TODO: maybe add a warning?
@@ -357,7 +379,7 @@ local function updatePosition(selection, xDelta, yDelta)
 
 	local parent = selection.parent
 	local point, x, y = normalizePosition(parent)
-	x, y = x + (xDelta or 0), y + (yDelta or 0)
+	x, y = roundPosition(parent, x + (xDelta or 0), y + (yDelta or 0))
 	parent:ClearAllPoints()
 	parent:SetPoint(point, x, y)
 
@@ -642,6 +664,12 @@ The `default` table must contain the following entries:
 * `point`: relative anchor point, e.g. `"CENTER"` _(string)_
 * `x`: horizontal offset from the anchor point _(number)_
 * `y`: vertical offset from the anchor point _(number)_
+
+The `default` table can optionally contain the following entries:
+
+* `precision`: number of decimal places the `x` and `y` offsets are rounded to whenever the frame is moved, defaults to `0` (whole numbers) _(number)_
+
+Rounding only applies to the offsets, so an offset of whole numbers is only pixel perfect if the anchor points of both the frame and its parent also align with the pixel grid.
 --]]
 function lib:AddFrame(frame, callback, default, name)
 	if type(frame) ~= 'table' or type(frame.GetObjectType) ~= 'function' then
@@ -650,6 +678,8 @@ function lib:AddFrame(frame, callback, default, name)
 		error('callback must be a function', 2)
 	elseif default ~= nil and type(default) ~= 'table' then
 		error('default must be a table', 2)
+	elseif default and default.precision ~= nil and (type(default.precision) ~= 'number' or default.precision < 0 or default.precision % 1 ~= 0) then
+		error('default.precision must be a non-negative integer', 2)
 	end
 
 	local selection = lib.frameSelections[frame]
@@ -1106,7 +1136,20 @@ function internal:MoveParentToPoint(selection, point, x, y)
 end
 
 function internal:CalculateParentPosition(selection)
-	return normalizePosition(selection.parent)
+	local point, x, y = normalizePosition(selection.parent)
+	if point then
+		x, y = roundPosition(selection.parent, x, y)
+	end
+
+	return point, x, y
+end
+
+function internal:RoundPosition(frame, x, y)
+	return roundPosition(frame, x, y)
+end
+
+function internal:GetFramePrecision(frame)
+	return getPrecision(frame)
 end
 
 function internal:GetSystemSettings(systemID, subSystemID)

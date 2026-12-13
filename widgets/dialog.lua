@@ -114,7 +114,9 @@ local function isDefaultPosition(parent)
 		default = CopyTable(CENTER)
 	end
 
-	return point == default.point and closeEnough(x, default.x) and closeEnough(y, default.y)
+	-- the position is rounded, so the default has to be too
+	local defaultX, defaultY = internal:RoundPosition(parent, default.x, default.y)
+	return point == default.point and closeEnough(x, defaultX) and closeEnough(y, defaultY)
 end
 
 function dialogMixin:UpdatePosition(point, x, y)

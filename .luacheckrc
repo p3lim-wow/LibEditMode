@@ -23,6 +23,7 @@ exclude_files = {
 read_globals = {
 	-- stdlib
 	table = {fields = {'wipe'}},
+	math = {fields = {'round'}},
 
 	-- FrameXML objects
 	'ColorPickerFrame',
@@ -44,6 +45,7 @@ read_globals = {
 	'CreateMinimalSliderFormatter',
 	'GenerateClosure',
 	'Mixin',
+	'Round',
 
 	-- FrameXML constants
 	'DISABLED_FONT_COLOR',

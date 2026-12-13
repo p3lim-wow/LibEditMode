@@ -47,6 +47,20 @@ local MAX_STEP = 10
 local MID_STEP = 1
 local MIN_STEP = 0.1
 
+local function getStep(selection)
+	local step
+	if IsShiftKeyDown() then
+		step = MAX_STEP
+	elseif IsAltKeyDown() then
+		step = MIN_STEP
+	else
+		step = MID_STEP
+	end
+
+	-- steps smaller than the precision would be rounded away
+	return math.max(step, 10 ^ -internal:GetFramePrecision(selection.parent))
+end
+
 function coordsMixin:OnKeyDown(key)
 	if InCombatLockdown() then
 		return
@@ -56,13 +70,13 @@ function coordsMixin:OnKeyDown(key)
 		self:SetPropagateKeyboardInput(false) -- protected
 
 		if key == 'LEFT' then
-			internal:MoveParent(self.selection, IsShiftKeyDown() and -MAX_STEP or IsAltKeyDown() and -MIN_STEP or -MID_STEP)
+			internal:MoveParent(self.selection, -getStep(self.selection))
 		elseif key == 'RIGHT' then
-			internal:MoveParent(self.selection, IsShiftKeyDown() and MAX_STEP or IsAltKeyDown() and MIN_STEP or MID_STEP)
+			internal:MoveParent(self.selection, getStep(self.selection))
 		elseif key == 'UP' then
-			internal:MoveParent(self.selection, 0, IsShiftKeyDown() and MAX_STEP or IsAltKeyDown() and MIN_STEP or MID_STEP)
+			internal:MoveParent(self.selection, 0, getStep(self.selection))
 		elseif key == 'DOWN' then
-			internal:MoveParent(self.selection, 0, IsShiftKeyDown() and -MAX_STEP or IsAltKeyDown() and -MIN_STEP or -MID_STEP)
+			internal:MoveParent(self.selection, 0, -getStep(self.selection))
 		else
 			self:SetPropagateKeyboardInput(true) -- protected
 		end
@@ -79,13 +93,13 @@ local function onButtonMouseDown(self)
 	local parent = self:GetParent()
 	if parent.selection then
 		if self.dir == 'LEFT' then
-			internal:MoveParent(parent.selection, IsShiftKeyDown() and -MAX_STEP or IsAltKeyDown() and -MIN_STEP or -MID_STEP)
+			internal:MoveParent(parent.selection, -getStep(parent.selection))
 		elseif self.dir == 'RIGHT' then
-			internal:MoveParent(parent.selection, IsShiftKeyDown() and MAX_STEP or IsAltKeyDown() and MIN_STEP or MID_STEP)
+			internal:MoveParent(parent.selection, getStep(parent.selection))
 		elseif self.dir == 'UP' then
-			internal:MoveParent(parent.selection, 0, IsShiftKeyDown() and MAX_STEP or IsAltKeyDown() and MIN_STEP or MID_STEP)
+			internal:MoveParent(parent.selection, 0, getStep(parent.selection))
 		elseif self.dir == 'DOWN' then
-			internal:MoveParent(parent.selection, 0, IsShiftKeyDown() and -MAX_STEP or IsAltKeyDown() and -MIN_STEP or -MID_STEP)
+			internal:MoveParent(parent.selection, 0, -getStep(parent.selection))
 		end
 	end
 end
