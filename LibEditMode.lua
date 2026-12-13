@@ -664,13 +664,13 @@ EventRegistry:RegisterCallback('EditModeExternal.hideDialog', function()
 	end
 end)
 
---[[ LibEditMode:AddFrame(_frame, callback, default_) ![](https://img.shields.io/badge/function-blue)
+--[[ LibEditMode:AddFrame(_frame, callback, default[, name]_) ![](https://img.shields.io/badge/function-blue)
 Register a frame to be controlled by the Edit Mode.
 
 * `frame`: frame widget to be controlled
 * `callback`: callback that triggers whenever the frame has been repositioned
 * `default`: table containing the default position of the frame
-* `name`: name of the system, if nil, the frame's name will be used
+* `name`: optional name of the system, defaults to the frame's `editModeName` field or its global name _(string)_
 
 The `default` table must contain the following entries:
 
@@ -725,7 +725,7 @@ end
 --[[ LibEditMode:AddFrameSettings(_frame, settings_) ![](https://img.shields.io/badge/function-blue)
 Register extra settings that will be displayed in a dialog attached to the frame in the Edit Mode.
 
-* `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-)
+* `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-name-)
 * `settings`: table containing [SettingObject](Types#settingobject) entries _(table, number indexed)_
 --]]
 function lib:AddFrameSettings(frame, settings)
@@ -749,7 +749,7 @@ end
 --[[ LibEditMode:EnableFrameSetting(_frame, settingName_) ![](https://img.shields.io/badge/function-blue)
 Enables a setting on a frame.
 
-* `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-)
+* `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-name-)
 * `settingName`: a setting already registered with [AddFrameSettings](#libeditmodeaddframesettingsframe-settings-)
 
 Only the visibility and enabled state of the settings are refreshed, use [RefreshFrameSettings](#libeditmoderefreshframesettingsframe-settings-) to also refresh their values.
@@ -775,7 +775,7 @@ end
 --[[ LibEditMode:DisableFrameSetting(_frame, settingName_) ![](https://img.shields.io/badge/function-blue)
 Disables a setting on a frame.
 
-* `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-)
+* `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-name-)
 * `settingName`: a setting already registered with [AddFrameSettings](#libeditmodeaddframesettingsframe-settings-)
 
 Only the visibility and enabled state of the settings are refreshed, use [RefreshFrameSettings](#libeditmoderefreshframesettingsframe-settings-) to also refresh their values.
@@ -804,7 +804,7 @@ end
 
 Register extra button that will be displayed in a dialog attached to the frame in the Edit Mode.
 
-* `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-)
+* `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-name-)
 * `data`: [ButtonObject](Types#buttonobject) _(table)_
 --]]
 function lib:AddFrameSettingsButton(frame, data)
@@ -822,7 +822,7 @@ end
 --[[ LibEditMode:AddFrameSettingsButtons(_frame, buttons_) ![](https://img.shields.io/badge/function-blue)
 Register extra buttons that will be displayed in a dialog attached to the frame in the Edit Mode.
 
-* `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-)
+* `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-name-)
 * `buttons`: table containing [ButtonObject](Types#buttonobject) entries _(table, number indexed)_
 --]]
 function lib:AddFrameSettingsButtons(frame, buttons)
@@ -842,7 +842,7 @@ end
 --[[ LibEditMode:RefreshFrameSettings(_frame[, settings]_) ![](https://img.shields.io/badge/function-blue)
 Refresh the dialog attached to the frame.
 
-* `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-)
+* `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-name-)
 * `settings`: optional table containing settings already registered with [AddFrameSettings](#libeditmodeaddframesettingsframe-settings-) _(table, number indexed)_
 
 If `settings` is provided, the values of those settings are refreshed, along with the visibility and enabled state of all settings. An empty table does nothing.  
@@ -1101,7 +1101,7 @@ Returns the default position table registered with the frame.
 
 Returns:
 
-* `defaultPosition`: table registered with the frame in [AddFrame](#libeditmodeaddframeframe-callback-default-) _(table)_
+* `defaultPosition`: table registered with the frame in [AddFrame](#libeditmodeaddframeframe-callback-default-name-) _(table)_
 --]]
 function lib:GetFrameDefaultPosition(frame)
 	return lib.frameDefaults[frame]
