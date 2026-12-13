@@ -91,6 +91,18 @@ function dialogMixin:Reset()
 	self:SetPoint('BOTTOMRIGHT', UIParent, -250, 250)
 end
 
+function dialogMixin:ClearEditFocus()
+	-- only necessary on Classic, retail already clears keyboard focus on outside clicks
+	self.Coords.XEditBox:ClearFocus()
+	self.Coords.YEditBox:ClearFocus()
+
+	for _, widget in next, self.Settings.widgets do
+		if widget.EditBox then
+			widget.EditBox:ClearFocus()
+		end
+	end
+end
+
 local function closeEnough(a, b)
 	return math.abs(a - b) < 0.01
 end

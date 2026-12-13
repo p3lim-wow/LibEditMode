@@ -386,6 +386,7 @@ local function onMouseDown(self) -- replacement for EditModeSystemMixin:SelectSy
 
 	local dialog = internal.dialog
 	if self.isSelected and dialog and dialog.selection == self and dialog:IsVisible() then
+		dialog:ClearEditFocus()
 		return
 	end
 
