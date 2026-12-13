@@ -1018,7 +1018,7 @@ end
 function internal:RefreshSystemSettings(systemID)
 	local extension = internal.extension
 	if extension and extension.systemID == systemID and extension:IsVisible() then
-		extension:Update(extension.systemID, extension.subSystemID)
+		extension:RefreshWidgets(true)
 	end
 end
 
