@@ -384,24 +384,23 @@ local function onMouseDown(self) -- replacement for EditModeSystemMixin:SelectSy
 		return
 	end
 
-	if self.isSelected and internal.dialog and internal.dialog.selection == self and internal.dialog:IsShown() then
+	local dialog = internal.dialog
+	if self.isSelected and dialog and dialog.selection == self and dialog:IsVisible() then
 		return
 	end
 
 	EventRegistry:TriggerEvent('EditModeExternal.hideDialog')
 	EditModeManagerFrame:ClearSelectedSystem() -- taint
 
-	if not self.isSelected then
-		self.parent:SetMovable(true)
-		self:ShowSelected(true)
+	self.parent:SetMovable(true)
+	self:ShowSelected(true)
 
-		local dialog = getDialog()
-		if dialog.selection ~= self then
-			dialog:Reset()
-		end
-
-		dialog:Update(self)
+	dialog = getDialog()
+	if dialog.selection ~= self then
+		dialog:Reset()
 	end
+
+	dialog:Update(self)
 end
 
 -- as of 11.2 the selection template requires a system name to work correctly
