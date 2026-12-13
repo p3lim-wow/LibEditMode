@@ -687,6 +687,8 @@ Enables a setting on a frame.
 
 * `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-)
 * `settingName`: a setting already registered with [AddFrameSettings](#libeditmodeaddframesettingsframe-settings-)
+
+Only the visibility and enabled state of the settings are refreshed, use [RefreshFrameSettings](#libeditmoderefreshframesettingsframe-settings-) to also refresh their values.
 --]]
 function lib:EnableFrameSetting(frame, settingName)
 	local settings = internal:GetFrameSettings(frame)
@@ -706,6 +708,8 @@ Disables a setting on a frame.
 
 * `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-)
 * `settingName`: a setting already registered with [AddFrameSettings](#libeditmodeaddframesettingsframe-settings-)
+
+Only the visibility and enabled state of the settings are refreshed, use [RefreshFrameSettings](#libeditmoderefreshframesettingsframe-settings-) to also refresh their values.
 --]]
 function lib:DisableFrameSetting(frame, settingName)
 	local settings = internal:GetFrameSettings(frame)
