@@ -188,6 +188,33 @@ local selectionMagnetismMixin, getSnapOffset, hideSnapPreview, updateSnapPreview
 	-- bounds) from the real manager.
 	local magnetismProxy = setmetatable({magneticFrames = {}}, {__index = EditModeMagnetismManager})
 
+	-- methods that are called on the frames we snap to, any frame added through the custom callback
+	-- missing one of these would break dragging, so they're ignored instead
+	local MAGNETIC_FRAME_METHODS = {
+		'GetEffectiveScale',
+		'GetNumPoints',
+		'GetPoint',
+		'GetScaledSelectionSides',
+		'GetScaledSelectionCenter',
+		'HasValidSelectionRect',
+		'IsToTheLeftOfFrame',
+		'IsAboveFrame',
+	}
+
+	local function isMagneticFrame(frame)
+		if type(frame) ~= 'table' then
+			return false
+		end
+
+		for _, method in next, MAGNETIC_FRAME_METHODS do
+			if type(frame[method]) ~= 'function' then
+				return false
+			end
+		end
+
+		return true
+	end
+
 	local function getMagneticFrameInfos(selection)
 		if not (isSnapEnabled() and selection:HasValidSelectionRect()) then
 			return
@@ -202,7 +229,13 @@ local selectionMagnetismMixin, getSnapOffset, hideSnapPreview, updateSnapPreview
 
 		-- let all addons (including ourselves) add their frames
 		EventRegistry:TriggerEvent('EditModeExternal.addMagneticFrames', magneticFrames, selection)
-		magneticFrames[selection] = nil
+
+		for frame in next, magneticFrames do
+			-- clearing fields while traversing is allowed
+			if frame == selection or not isMagneticFrame(frame) then
+				magneticFrames[frame] = nil
+			end
+		end
 
 		return magnetismProxy:GetMagneticFrameInfos(selection)
 	end
