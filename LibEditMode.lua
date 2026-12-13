@@ -753,12 +753,14 @@ function lib:AddFrameSettingsButtons(frame, buttons)
 	end
 end
 
---[[ LibEditMode:RefreshFrameSettings(_frame_, _settings_) ![](https://img.shields.io/badge/function-blue)
+--[[ LibEditMode:RefreshFrameSettings(_frame[, settings]_) ![](https://img.shields.io/badge/function-blue)
 Refresh the dialog attached to the frame.
 
-* `settings`: an optional array of settings registered with [AddFrameSettings](#libeditmodeaddframesettingsframe-settings-).
-  Refreshes the values of those settings and updates widget visibility and enabled state.
-  Omit the array to rebuild the whole dialog, for example after replacing the settings list.
+* `frame`: frame widget already registered with [AddFrame](#libeditmodeaddframeframe-callback-default-)
+* `settings`: optional table containing settings already registered with [AddFrameSettings](#libeditmodeaddframesettingsframe-settings-) _(table, number indexed)_
+
+If `settings` is provided, the values of those settings are refreshed, along with the visibility and enabled state of all settings. An empty table does nothing.  
+If `settings` is omitted, the whole dialog is rebuilt, e.g. after replacing the settings with [AddFrameSettings](#libeditmodeaddframesettingsframe-settings-).
 --]]
 function lib:RefreshFrameSettings(frame, settings)
 	if settings ~= nil then
