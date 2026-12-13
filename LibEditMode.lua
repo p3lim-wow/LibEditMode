@@ -644,6 +644,14 @@ The `default` table must contain the following entries:
 * `y`: vertical offset from the anchor point _(number)_
 --]]
 function lib:AddFrame(frame, callback, default, name)
+	if type(frame) ~= 'table' or type(frame.GetObjectType) ~= 'function' then
+		error('frame must be a frame', 2)
+	elseif type(callback) ~= 'function' then
+		error('callback must be a function', 2)
+	elseif default ~= nil and type(default) ~= 'table' then
+		error('default must be a table', 2)
+	end
+
 	local selection = lib.frameSelections[frame]
 	if not selection then
 		selection = CreateFrame('Frame', nil, frame, 'EditModeSystemSelectionTemplate')
@@ -679,7 +687,9 @@ Register extra settings that will be displayed in a dialog attached to the frame
 --]]
 function lib:AddFrameSettings(frame, settings)
 	if not lib.frameSelections[frame] then
-		error('frame must be registered')
+		error('frame must be registered', 2)
+	elseif type(settings) ~= 'table' then
+		error('settings must be a table', 2)
 	end
 
 	lib.frameSettings[frame] = settings
@@ -755,6 +765,10 @@ Register extra button that will be displayed in a dialog attached to the frame i
 * `data`: [ButtonObject](Types#buttonobject) _(table)_
 --]]
 function lib:AddFrameSettingsButton(frame, data)
+	if type(data) ~= 'table' then
+		error('data must be a table', 2)
+	end
+
 	if not lib.frameButtons[frame] then
 		lib.frameButtons[frame] = {}
 	end
@@ -769,6 +783,10 @@ Register extra buttons that will be displayed in a dialog attached to the frame 
 * `buttons`: table containing [ButtonObject](Types#buttonobject) entries _(table, number indexed)_
 --]]
 function lib:AddFrameSettingsButtons(frame, buttons)
+	if type(buttons) ~= 'table' then
+		error('buttons must be a table', 2)
+	end
+
 	if not lib.frameButtons[frame] then
 		lib.frameButtons[frame] = {}
 	end
@@ -824,6 +842,12 @@ Register extra settings for a Blizzard system, it will be displayed in an dialog
 * `subSystemID`: optional ID of a subsystem of a system registered with the Edit Mode. See [`Enum.EditMode...SystemIndices`](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/EditModeManagerConstantsDocumentation.lua).
 --]]
 function lib:AddSystemSettings(systemID, settings, subSystemID)
+	if type(systemID) ~= 'number' then
+		error('systemID must be a number', 2)
+	elseif type(settings) ~= 'table' then
+		error('settings must be a table', 2)
+	end
+
 	if subSystemID then
 		if not lib.subSystemSettings[systemID] then
 			lib.subSystemSettings[systemID] = {}
@@ -904,6 +928,12 @@ Register extra buttons for a Blizzard system, it will be displayed in a dialog a
 * `subSystemID`: optional ID of a subsystem of a system registered with the Edit Mode. See [`Enum.EditMode...SystemIndices`](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/EditModeManagerConstantsDocumentation.lua).
 --]]
 function lib:AddSystemSettingsButtons(systemID, buttons, subSystemID)
+	if type(systemID) ~= 'number' then
+		error('systemID must be a number', 2)
+	elseif type(buttons) ~= 'table' then
+		error('buttons must be a table', 2)
+	end
+
 	if subSystemID then
 		if not lib.subSystemButtons[systemID] then
 			lib.subSystemButtons[systemID] = {}
