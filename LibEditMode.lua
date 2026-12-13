@@ -842,10 +842,10 @@ function lib:AddSystemSettings(systemID, settings, subSystemID)
 end
 
 --[[ LibEditMode:EnableSystemSetting(_systemID, settingName[, subSystemID]_) ![](https://img.shields.io/badge/function-blue)
-Enables a setting on a frame.
+Enables a setting on a system.
 
 * `systemID`: the ID of a system registered with the Edit Mode. See [`Enum.EditModeSystem`](https://warcraft.wiki.gg/wiki/EDIT_MODE_LAYOUTS_UPDATED).
-* `settingName`: a setting already registered with [AddSystemSettings](#libeditmodeaddsystemsettingssystemid-settings-)
+* `settingName`: a setting already registered with [AddSystemSettings](#libeditmodeaddsystemsettingssystemid-settings-subsystemid-)
 * `subSystemID`: optional ID of a subsystem of a system registered with the Edit Mode. See [`Enum.EditMode...SystemIndices`](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/EditModeManagerConstantsDocumentation.lua).
 
 This replaces the setting's `disabled` field, including a `disabled` function.
@@ -864,10 +864,10 @@ function lib:EnableSystemSetting(systemID, settingName, subSystemID)
 end
 
 --[[ LibEditMode:DisableSystemSetting(_systemID, settingName[, subSystemID]_) ![](https://img.shields.io/badge/function-blue)
-Disables a setting on a frame.
+Disables a setting on a system.
 
 * `systemID`: the ID of a system registered with the Edit Mode. See [`Enum.EditModeSystem`](https://warcraft.wiki.gg/wiki/EDIT_MODE_LAYOUTS_UPDATED).
-* `settingName`: a setting already registered with [AddSystemSettings](#libeditmodeaddsystemsettingssystemid-settings-)
+* `settingName`: a setting already registered with [AddSystemSettings](#libeditmodeaddsystemsettingssystemid-settings-subsystemid-)
 * `subSystemID`: optional ID of a subsystem of a system registered with the Edit Mode. See [`Enum.EditMode...SystemIndices`](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/EditModeManagerConstantsDocumentation.lua).
 
 This replaces the setting's `disabled` field, including a `disabled` function.
@@ -987,7 +987,7 @@ end
 Returns the active Edit Mode layout.
 
 This will not return valid data until after the layout has been loaded from the server.  
-Data will be available for the ["layout" callback](#libeditmoderegistercallbackevent-callback).
+Data will be available for the ["layout" callback](#libeditmoderegistercallbackevent-callback-).
 --]]
 function lib:GetActiveLayout()
 	return lib.activeLayout
@@ -997,7 +997,7 @@ end
 Returns the active Edit Mode layout name.
 
 This will not return valid data until after the layout has been loaded from the server.  
-Data will be available for the ["layout" callback](#libeditmoderegistercallbackevent-callback).
+Data will be available for the ["layout" callback](#libeditmoderegistercallbackevent-callback-).
 --]]
 function lib:GetActiveLayoutName()
 	return lib.activeLayout and layoutNames[lib.activeLayout]
