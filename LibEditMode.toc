@@ -15,5 +15,3 @@
 #@end-non-debug@
 
 embed.xml
-
-#tests\button.lua
