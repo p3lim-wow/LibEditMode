@@ -16,10 +16,6 @@ ignore = {
 	'631', -- line is too long
 }
 
-exclude_files = {
-	'tests/*',
-}
-
 read_globals = {
 	-- stdlib
 	table = {fields = {'wipe'}},
