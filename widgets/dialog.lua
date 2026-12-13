@@ -22,6 +22,8 @@ local internal = lib.internal
 local MIN_SCROLL_HEIGHT = 100
 local MAX_DIALOG_HEIGHT = 600
 local SCROLL_BAR_GUTTER = 16 -- room reserved for the scroll bar when the settings overflow
+local COORDS_SPACING = 8 -- gap between the dialog and the coords frame above it
+local COORDS_ARROW_OVERHANG = 10 -- how far the up arrow sticks out above the coords frame
 
 -- replica of EditModeSystemSettingsDialog
 local dialogMixin = {}
@@ -55,7 +57,7 @@ function dialogMixin:Layout()
 	scroll:SetSize(settings:GetSize())
 	ResizeLayoutMixin.Layout(self)
 
-	local maxHeight = math.min(MAX_DIALOG_HEIGHT, UIParent:GetHeight() - self.Coords:GetHeight() - 20)
+	local maxHeight = math.min(MAX_DIALOG_HEIGHT, UIParent:GetHeight() - self.coordsInset)
 	local overflow = self:GetHeight() - maxHeight
 	if overflow > 0 then
 		scroll:SetSize(settings:GetWidth() + SCROLL_BAR_GUTTER, math.max(settings:GetHeight() - overflow, MIN_SCROLL_HEIGHT))
@@ -272,9 +274,13 @@ function internal:CreateDialog()
 	dialog.Buttons = dialogButtons
 
 	local coords = self:CreateCoords(dialog)
-	coords:SetPoint('BOTTOM', dialog, 'TOP', 0, 8)
+	coords:SetPoint('BOTTOM', dialog, 'TOP', 0, COORDS_SPACING)
 	coords.ignoreInLayout = true
 	dialog.Coords = coords
+
+	-- extend the clamp rect so the coords frame is kept on screen too
+	dialog.coordsInset = coords:GetHeight() + COORDS_SPACING + COORDS_ARROW_OVERHANG
+	dialog:SetClampRectInsets(0, 0, dialog.coordsInset, 0)
 
 	dialog:Reset()
 
