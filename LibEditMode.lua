@@ -48,6 +48,9 @@ lib.subSystemSettings = lib.subSystemSettings or {}
 lib.systemButtons = lib.systemButtons or {}
 lib.subSystemButtons = lib.subSystemButtons or {}
 
+lib.defaultSystemSettingsToRemove = lib.defaultSystemSettingsToRemove or {}
+lib.defaultSubSystemSettingsToRemove = lib.defaultSubSystemSettingsToRemove or {}
+
 lib.layoutCache = lib.layoutCache or {}
 
 local baseLayoutNames = {}
@@ -682,6 +685,36 @@ do -- deal with hooks and events
 		end
 	end)
 
+	local function removeSettingsFromDialog(settings)
+		for _, setting in next, settings do
+			for _, control in next, {EditModeSystemSettingsDialog.Settings:GetChildren()} do
+				if control.setting == setting then
+					control:Hide()
+				end
+			end
+		end
+	end
+
+	hooksecurefunc(EditModeSystemSettingsDialog, 'UpdateSettings', function(self, systemFrame)
+		if lib.hookVersion == MINOR then
+			local systemID = systemFrame.system
+			local subSystemID = systemFrame.systemIndex
+			local defaultSystemSettings = lib.defaultSystemSettingsToRemove[systemID]
+			local defaultSubSystemSettings = subSystemID and (lib.defaultSubSystemSettingsToRemove[systemID] and lib.defaultSubSystemSettingsToRemove[systemID][subSystemID])
+			if defaultSystemSettings or defaultSubSystemSettings then
+				if defaultSystemSettings then
+					removeSettingsFromDialog(defaultSystemSettings)
+				end
+
+				if defaultSubSystemSettings then
+					removeSettingsFromDialog(defaultSubSystemSettings)
+				end
+
+				self:Layout()
+			end
+		end
+	end)
+
 	hooksecurefunc(EditModeManagerFrame, 'ShowNewLayoutDialog', function(_, sourceLayout)
 		if lib.hookVersion == MINOR then
 			lib._layoutCopySource = sourceLayout
@@ -1094,6 +1127,46 @@ function lib:AddSystemSettingsButtons(systemID, buttons, subSystemID)
 
 	-- fetch layout info in case EDIT_MODE_LAYOUTS_UPDATED already fired
 	onEditModeChanged(nil, C_EditMode.GetLayouts()) -- introduces a little latency
+end
+
+--[[ LibEditMode:RemoveDefaultSystemSettings(_systemID, settings[, subSystemID]_) ![](https://img.shields.io/badge/function-blue)
+Remove settings for a Blizzard system.
+
+* `systemID`: the ID of a system registered with the Edit Mode. See [`Enum.EditModeSystem`](https://warcraft.wiki.gg/wiki/EDIT_MODE_LAYOUTS_UPDATED).
+* `settings`: table containing [SettingObject](Types#settingobject) entries _(table, number indexed)_
+* `subSystemID`: optional ID of a subsystem of a system registered with the Edit Mode. See [`Enum.EditMode...SystemIndices`](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/EditModeManagerConstantsDocumentation.lua).
+
+Example:
+
+```lua
+-- Removes orientation settings from all action bar.
+LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.ActionBar, {Enum.EditModeActionBarSetting.Orientation})
+
+-- Removes the hide art setting from the main action bar specifically.
+LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.ActionBar, {Enum.EditModeActionBarSetting.HideBarArt}, Enum.EditModeActionBarSystemIndices.MainBar)
+--]]
+function lib:RemoveDefaultSystemSettings(systemID, settings, subSystemID)
+	if subSystemID then
+		if not lib.defaultSubSystemSettingsToRemove[systemID] then
+			lib.defaultSubSystemSettingsToRemove[systemID] = {}
+		end
+
+		if not lib.defaultSubSystemSettingsToRemove[systemID][subSystemID] then
+			lib.defaultSubSystemSettingsToRemove[systemID][subSystemID] = {}
+		end
+
+		for _, setting in next, settings do
+			table.insert(lib.defaultSubSystemSettingsToRemove[systemID][subSystemID], setting)
+		end
+	else
+		if not lib.defaultSystemSettingsToRemove[systemID] then
+			lib.defaultSystemSettingsToRemove[systemID] = {}
+		end
+
+		for _, setting in next, settings do
+			table.insert(lib.defaultSystemSettingsToRemove[systemID], setting)
+		end
+	end
 end
 
 --[[ LibEditMode:RegisterCallback(_event, callback_) ![](https://img.shields.io/badge/function-blue)
