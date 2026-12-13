@@ -1139,7 +1139,7 @@ Remove settings for a Blizzard system.
 Example:
 
 ```lua
--- Removes orientation settings from all action bar.
+-- Removes orientation settings from all action bars.
 LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.ActionBar, {Enum.EditModeActionBarSetting.Orientation})
 
 -- Removes the hide art setting from the main action bar specifically.
