@@ -39,12 +39,18 @@ function extensionMixin:Update(systemID, subSystemID)
 	self:Layout()
 end
 
-function extensionMixin:RefreshWidgets(layoutIfVisibilityChanges)
+function extensionMixin:RefreshWidgets(layoutIfVisibilityChanges, targets)
 	local needsLayout = not layoutIfVisibilityChanges
 	for _, widget in next, self.Settings.widgets do
-		if widget.Refresh then
+		local isTarget = targets and targets[widget.setting]
+		if isTarget or widget.Refresh then
 			local wasShown = not needsLayout and widget:IsShown()
-			widget:Refresh()
+			if isTarget then
+				widget:Setup(widget.setting)
+			else
+				widget:Refresh()
+			end
+
 			if not needsLayout and wasShown ~= widget:IsShown() then
 				needsLayout = true
 			end

@@ -783,6 +783,39 @@ local function getFrameDialog(frame)
 	end
 end
 
+local function getSystemExtension(systemID, subSystemID)
+	local extension = internal.extension
+	if extension and extension.systemID == systemID and extension:IsVisible() then
+		-- the extension falls back to the system's settings if the subsystem has none of its own
+		if subSystemID == nil or extension.subSystemID == nil or extension.subSystemID == subSystemID then
+			return extension
+		end
+	end
+end
+
+-- validates an optional array of settings, returning them as a lookup table
+local function getSettingsLookup(settings)
+	if settings == nil then
+		return
+	end
+
+	-- catch a single setting passed without wrapping it in an array
+	if type(settings) ~= 'table' or settings.kind ~= nil then
+		error('settings must be an array of setting tables', 3)
+	end
+
+	local lookup = {}
+	for _, setting in ipairs(settings) do
+		if type(setting) ~= 'table' then
+			error('settings must be an array of setting tables', 3)
+		end
+
+		lookup[setting] = true
+	end
+
+	return lookup
+end
+
 --[[ LibEditMode:EnableFrameSetting(_frame, settingName_) ![](https://img.shields.io/badge/function-blue)
 Enables a setting on a frame.
 
@@ -890,28 +923,13 @@ If `settings` is provided, the values of those settings are refreshed, along wit
 If `settings` is omitted, the whole dialog is rebuilt, e.g. after replacing the settings with [AddFrameSettings](#libeditmodeaddframesettingsframe-settings-).
 --]]
 function lib:RefreshFrameSettings(frame, settings)
-	if settings ~= nil then
-		-- catch a single setting passed without wrapping it in an array
-		if type(settings) ~= 'table' or settings.kind ~= nil then
-			error('settings must be an array of setting tables', 2)
-		end
-
-		for _, setting in ipairs(settings) do
-			if type(setting) ~= 'table' then
-				error('settings must be an array of setting tables', 2)
-			end
-		end
-	end
-
+	local targets = getSettingsLookup(settings)
 	local dialog, selection = getFrameDialog(frame)
 	if dialog then
-		if settings then
-			if #settings == 0 then return end
-			local targets = {}
-			for _, setting in ipairs(settings) do
-				targets[setting] = true
+		if targets then
+			if next(targets) then
+				dialog:RefreshWidgets(true, targets)
 			end
-			dialog:RefreshWidgets(true, targets)
 		else
 			dialog:Update(selection)
 		end
@@ -967,6 +985,8 @@ Enables a setting on a system.
 * `settingName`: a setting already registered with [AddSystemSettings](#libeditmodeaddsystemsettingssystemid-settings-subsystemid-)
 * `subSystemID`: optional ID of a subsystem of a system registered with the Edit Mode. See [`Enum.EditMode...SystemIndices`](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/EditModeManagerConstantsDocumentation.lua).
 
+Only the visibility and enabled state of the settings are refreshed, use [RefreshSystemSettings](#libeditmoderefreshsystemsettingssystemid-settings-subsystemid-) to also refresh their values.
+
 This replaces the setting's `disabled` field, including a `disabled` function.
 --]]
 function lib:EnableSystemSetting(systemID, settingName, subSystemID)
@@ -975,7 +995,7 @@ function lib:EnableSystemSetting(systemID, settingName, subSystemID)
 		for _, setting in next, settings do
 			if setting.name == settingName then
 				setting.disabled = false
-				internal:RefreshSystemSettings(systemID)
+				internal:RefreshSystemSettings(systemID, subSystemID)
 				break
 			end
 		end
@@ -989,6 +1009,8 @@ Disables a setting on a system.
 * `settingName`: a setting already registered with [AddSystemSettings](#libeditmodeaddsystemsettingssystemid-settings-subsystemid-)
 * `subSystemID`: optional ID of a subsystem of a system registered with the Edit Mode. See [`Enum.EditMode...SystemIndices`](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/EditModeManagerConstantsDocumentation.lua).
 
+Only the visibility and enabled state of the settings are refreshed, use [RefreshSystemSettings](#libeditmoderefreshsystemsettingssystemid-settings-subsystemid-) to also refresh their values.
+
 This replaces the setting's `disabled` field, including a `disabled` function.
 --]]
 function lib:DisableSystemSetting(systemID, settingName, subSystemID)
@@ -997,9 +1019,37 @@ function lib:DisableSystemSetting(systemID, settingName, subSystemID)
 		for _, setting in next, settings do
 			if setting.name == settingName then
 				setting.disabled = true
-				internal:RefreshSystemSettings(systemID)
+				internal:RefreshSystemSettings(systemID, subSystemID)
 				break
 			end
+		end
+	end
+end
+
+--[[ LibEditMode:RefreshSystemSettings(_systemID[, settings][, subSystemID]_) ![](https://img.shields.io/badge/function-blue)
+Refresh the dialog attached to the system's dialog.
+
+* `systemID`: the ID of a system registered with the Edit Mode. See [`Enum.EditModeSystem`](https://warcraft.wiki.gg/wiki/EDIT_MODE_LAYOUTS_UPDATED).
+* `settings`: optional table containing settings already registered with [AddSystemSettings](#libeditmodeaddsystemsettingssystemid-settings-subsystemid-) _(table, number indexed)_
+* `subSystemID`: optional ID of a subsystem of a system registered with the Edit Mode. See [`Enum.EditMode...SystemIndices`](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/EditModeManagerConstantsDocumentation.lua).
+
+If `settings` is provided, the values of those settings are refreshed, along with the visibility and enabled state of all settings. An empty table does nothing.  
+If `settings` is omitted, the whole dialog is rebuilt, e.g. after adding more settings with [AddSystemSettings](#libeditmodeaddsystemsettingssystemid-settings-subsystemid-).
+--]]
+function lib:RefreshSystemSettings(systemID, settings, subSystemID)
+	if type(systemID) ~= 'number' then
+		error('systemID must be a number', 2)
+	end
+
+	local targets = getSettingsLookup(settings)
+	local extension = getSystemExtension(systemID, subSystemID)
+	if extension then
+		if targets then
+			if next(targets) then
+				extension:RefreshWidgets(true, targets)
+			end
+		else
+			extension:Update(extension.systemID, extension.subSystemID)
 		end
 	end
 end
@@ -1157,9 +1207,9 @@ function internal:TriggerCallback(frame, ...)
 	end
 end
 
-function internal:RefreshSystemSettings(systemID)
-	local extension = internal.extension
-	if extension and extension.systemID == systemID and extension:IsVisible() then
+function internal:RefreshSystemSettings(systemID, subSystemID)
+	local extension = getSystemExtension(systemID, subSystemID)
+	if extension then
 		extension:RefreshWidgets(true)
 	end
 end
