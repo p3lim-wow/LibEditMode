@@ -29,7 +29,7 @@ function dialogMixin:Update(selection, point, x, y)
 	self:UpdateSettings()
 	self:UpdateButtons()
 
-	-- Layout once, after showing the dialog.
+	-- skip BaseLayoutMixin's layout on show, we lay out right after
 	local skipLayoutOnShow = self.skipLayoutOnShow
 	self.skipLayoutOnShow = true
 	self:Show()

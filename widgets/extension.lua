@@ -31,7 +31,7 @@ function extensionMixin:Update(systemID, subSystemID)
 
 	self:UpdateButtons(numSettings)
 
-	-- Layout once, after showing the dialog.
+	-- skip BaseLayoutMixin's layout on show, we lay out right after
 	local skipLayoutOnShow = self.skipLayoutOnShow
 	self.skipLayoutOnShow = true
 	self:Show()
