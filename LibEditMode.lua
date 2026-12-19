@@ -685,15 +685,6 @@ do -- deal with hooks and events
 		end
 	end)
 
-	local function removeSettingsFromDialog(settings)
-		for _, setting in next, settings do
-			for _, control in next, {EditModeSystemSettingsDialog.Settings:GetChildren()} do
-				if control.setting == setting then
-					control:Hide()
-				end
-			end
-		end
-	end
 
 	hooksecurefunc(EditModeSystemSettingsDialog, 'UpdateSettings', function(self, systemFrame)
 		if lib.hookVersion == MINOR and systemFrame == self.attachedToSystem then
@@ -701,12 +692,13 @@ do -- deal with hooks and events
 			local subSystemID = systemFrame.systemIndex
 			local defaultSystemSettings = lib.defaultSystemSettingsToRemove[systemID]
 			local defaultSubSystemSettings = subSystemID and (lib.defaultSubSystemSettingsToRemove[systemID] and lib.defaultSubSystemSettingsToRemove[systemID][subSystemID])
-			if defaultSystemSettings then
-				removeSettingsFromDialog(defaultSystemSettings)
-			end
-
-			if defaultSubSystemSettings then
-				removeSettingsFromDialog(defaultSubSystemSettings)
+			if defaultSystemSettings or defaultSubSystemSettings then
+				for _, control in next, {self.Settings:GetChildren()} do
+					local setting = control.setting
+					if (defaultSystemSettings and defaultSystemSettings[setting]) or (defaultSubSystemSettings and defaultSubSystemSettings[setting]) then
+						control:Hide()
+					end
+				end
 			end
 		end
 	end)
@@ -1125,23 +1117,23 @@ function lib:AddSystemSettingsButtons(systemID, buttons, subSystemID)
 	onEditModeChanged(nil, C_EditMode.GetLayouts()) -- introduces a little latency
 end
 
---[[ LibEditMode:RemoveDefaultSystemSettings(_systemID, settings[, subSystemID]_) ![](https://img.shields.io/badge/function-blue)
+--[[ LibEditMode:RemoveDefaultSystemSettings(_systemID, setting[, subSystemID]_) ![](https://img.shields.io/badge/function-blue)
 Remove settings for a Blizzard system.
 
 * `systemID`: the ID of a system registered with the Edit Mode. See [`Enum.EditModeSystem`](https://warcraft.wiki.gg/wiki/EDIT_MODE_LAYOUTS_UPDATED).
-* `settings`: table containing [SettingObject](Types#settingobject) entries _(table, number indexed)_
+* `setting`: the ID of a setting belonging to the system. See `Enum.EditMode...Setting`.
 * `subSystemID`: optional ID of a subsystem of a system registered with the Edit Mode. See [`Enum.EditMode...SystemIndices`](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/EditModeManagerConstantsDocumentation.lua).
 
 Example:
 
 ```lua
 -- Removes orientation settings from all action bars.
-LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.ActionBar, {Enum.EditModeActionBarSetting.Orientation})
+LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.ActionBar, Enum.EditModeActionBarSetting.Orientation)
 
 -- Removes the hide art setting from the main action bar specifically.
-LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.ActionBar, {Enum.EditModeActionBarSetting.HideBarArt}, Enum.EditModeActionBarSystemIndices.MainBar)
+LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.ActionBar, Enum.EditModeActionBarSetting.HideBarArt, Enum.EditModeActionBarSystemIndices.MainBar)
 --]]
-function lib:RemoveDefaultSystemSettings(systemID, settings, subSystemID)
+function lib:RemoveDefaultSystemSettings(systemID, setting, subSystemID)
 	if subSystemID then
 		if not lib.defaultSubSystemSettingsToRemove[systemID] then
 			lib.defaultSubSystemSettingsToRemove[systemID] = {}
@@ -1151,17 +1143,13 @@ function lib:RemoveDefaultSystemSettings(systemID, settings, subSystemID)
 			lib.defaultSubSystemSettingsToRemove[systemID][subSystemID] = {}
 		end
 
-		for _, setting in next, settings do
-			table.insert(lib.defaultSubSystemSettingsToRemove[systemID][subSystemID], setting)
-		end
+		lib.defaultSubSystemSettingsToRemove[systemID][subSystemID][setting] = true
 	else
 		if not lib.defaultSystemSettingsToRemove[systemID] then
 			lib.defaultSystemSettingsToRemove[systemID] = {}
 		end
 
-		for _, setting in next, settings do
-			table.insert(lib.defaultSystemSettingsToRemove[systemID], setting)
-		end
+		lib.defaultSystemSettingsToRemove[systemID][setting] = true
 	end
 end
 
