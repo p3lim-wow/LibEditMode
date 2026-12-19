@@ -701,16 +701,12 @@ do -- deal with hooks and events
 			local subSystemID = systemFrame.systemIndex
 			local defaultSystemSettings = lib.defaultSystemSettingsToRemove[systemID]
 			local defaultSubSystemSettings = subSystemID and (lib.defaultSubSystemSettingsToRemove[systemID] and lib.defaultSubSystemSettingsToRemove[systemID][subSystemID])
-			if defaultSystemSettings or defaultSubSystemSettings then
-				if defaultSystemSettings then
-					removeSettingsFromDialog(defaultSystemSettings)
-				end
+			if defaultSystemSettings then
+				removeSettingsFromDialog(defaultSystemSettings)
+			end
 
-				if defaultSubSystemSettings then
-					removeSettingsFromDialog(defaultSubSystemSettings)
-				end
-
-				self:Layout()
+			if defaultSubSystemSettings then
+				removeSettingsFromDialog(defaultSubSystemSettings)
 			end
 		end
 	end)
