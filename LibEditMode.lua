@@ -48,8 +48,8 @@ lib.subSystemSettings = lib.subSystemSettings or {}
 lib.systemButtons = lib.systemButtons or {}
 lib.subSystemButtons = lib.subSystemButtons or {}
 
-lib.defaultSystemSettingsToRemove = lib.defaultSystemSettingsToRemove or {}
-lib.defaultSubSystemSettingsToRemove = lib.defaultSubSystemSettingsToRemove or {}
+lib.hiddenSystemSettings = lib.hiddenSystemSettings or {}
+lib.hiddenSubSystemSettings = lib.hiddenSubSystemSettings or {}
 
 lib.layoutCache = lib.layoutCache or {}
 
@@ -690,14 +690,14 @@ do -- deal with hooks and events
 		if lib.hookVersion == MINOR and systemFrame == self.attachedToSystem then
 			local systemID = systemFrame.system
 			local subSystemID = systemFrame.systemIndex
-			local defaultSystemSettings = lib.defaultSystemSettingsToRemove[systemID]
-			local defaultSubSystemSettings = subSystemID and (lib.defaultSubSystemSettingsToRemove[systemID] and lib.defaultSubSystemSettingsToRemove[systemID][subSystemID])
-			if defaultSystemSettings or defaultSubSystemSettings then
+			local hiddenSystemSettings = lib.hiddenSystemSettings[systemID]
+			local hiddenSubSystemSettings = subSystemID and (lib.hiddenSubSystemSettings[systemID] and lib.hiddenSubSystemSettings[systemID][subSystemID])
+			if hiddenSystemSettings or hiddenSubSystemSettings then
 				local hasSettings
 				for _, control in next, {self.Settings:GetChildren()} do
 					if control:IsShown() then
 						local setting = control.setting
-						if (defaultSystemSettings and defaultSystemSettings[setting]) or (defaultSubSystemSettings and defaultSubSystemSettings[setting]) then
+						if (hiddenSystemSettings and hiddenSystemSettings[setting]) or (hiddenSubSystemSettings and hiddenSubSystemSettings[setting]) then
 							control:Hide()
 						else
 							hasSettings = true
@@ -1156,21 +1156,21 @@ function lib:RemoveDefaultSystemSettings(systemID, setting, subSystemID)
 	end
 
 	if subSystemID then
-		if not lib.defaultSubSystemSettingsToRemove[systemID] then
-			lib.defaultSubSystemSettingsToRemove[systemID] = {}
+		if not lib.hiddenSubSystemSettings[systemID] then
+			lib.hiddenSubSystemSettings[systemID] = {}
 		end
 
-		if not lib.defaultSubSystemSettingsToRemove[systemID][subSystemID] then
-			lib.defaultSubSystemSettingsToRemove[systemID][subSystemID] = {}
+		if not lib.hiddenSubSystemSettings[systemID][subSystemID] then
+			lib.hiddenSubSystemSettings[systemID][subSystemID] = {}
 		end
 
-		lib.defaultSubSystemSettingsToRemove[systemID][subSystemID][setting] = true
+		lib.hiddenSubSystemSettings[systemID][subSystemID][setting] = true
 	else
-		if not lib.defaultSystemSettingsToRemove[systemID] then
-			lib.defaultSystemSettingsToRemove[systemID] = {}
+		if not lib.hiddenSystemSettings[systemID] then
+			lib.hiddenSystemSettings[systemID] = {}
 		end
 
-		lib.defaultSystemSettingsToRemove[systemID][setting] = true
+		lib.hiddenSystemSettings[systemID][setting] = true
 	end
 end
 
