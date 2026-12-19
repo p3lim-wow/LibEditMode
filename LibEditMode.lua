@@ -1118,19 +1118,22 @@ function lib:AddSystemSettingsButtons(systemID, buttons, subSystemID)
 end
 
 --[[ LibEditMode:RemoveDefaultSystemSettings(_systemID, setting[, subSystemID]_) ![](https://img.shields.io/badge/function-blue)
-Remove settings for a Blizzard system.
+Hide a setting from a Blizzard system's dialog in the Edit Mode.
 
 * `systemID`: the ID of a system registered with the Edit Mode. See [`Enum.EditModeSystem`](https://warcraft.wiki.gg/wiki/EDIT_MODE_LAYOUTS_UPDATED).
 * `setting`: the ID of a setting belonging to the system. See `Enum.EditMode...Setting`.
 * `subSystemID`: optional ID of a subsystem of a system registered with the Edit Mode. See [`Enum.EditMode...SystemIndices`](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/EditModeManagerConstantsDocumentation.lua).
 
+This only hides the setting from the dialog, its value in the layout still applies to the system.  
+Settings hidden for a system are also hidden for all its subsystems, in addition to the ones hidden for the subsystem itself.
+
 Example:
 
 ```lua
--- Removes orientation settings from all action bars.
+-- Hides the orientation setting for all action bars.
 LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.ActionBar, Enum.EditModeActionBarSetting.Orientation)
 
--- Removes the hide art setting from the main action bar specifically.
+-- Hides the hide bar art setting for the main action bar only.
 LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.ActionBar, Enum.EditModeActionBarSetting.HideBarArt, Enum.EditModeActionBarSystemIndices.MainBar)
 --]]
 function lib:RemoveDefaultSystemSettings(systemID, setting, subSystemID)
