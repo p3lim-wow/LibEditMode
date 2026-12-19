@@ -693,11 +693,23 @@ do -- deal with hooks and events
 			local defaultSystemSettings = lib.defaultSystemSettingsToRemove[systemID]
 			local defaultSubSystemSettings = subSystemID and (lib.defaultSubSystemSettingsToRemove[systemID] and lib.defaultSubSystemSettingsToRemove[systemID][subSystemID])
 			if defaultSystemSettings or defaultSubSystemSettings then
+				local hasSettings
 				for _, control in next, {self.Settings:GetChildren()} do
-					local setting = control.setting
-					if (defaultSystemSettings and defaultSystemSettings[setting]) or (defaultSubSystemSettings and defaultSubSystemSettings[setting]) then
-						control:Hide()
+					if control:IsShown() then
+						local setting = control.setting
+						if (defaultSystemSettings and defaultSystemSettings[setting]) or (defaultSubSystemSettings and defaultSubSystemSettings[setting]) then
+							control:Hide()
+						else
+							hasSettings = true
+						end
 					end
+				end
+
+				if not hasSettings then
+					-- mimic what UpdateSettings does for systems without settings
+					self.Settings:Hide()
+					self.Buttons:ClearAllPoints()
+					self.Buttons:SetPoint('TOP', self.Title, 'BOTTOM', 0, -12)
 				end
 			end
 		end
