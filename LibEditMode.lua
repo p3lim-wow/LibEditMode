@@ -696,7 +696,7 @@ do -- deal with hooks and events
 	end
 
 	hooksecurefunc(EditModeSystemSettingsDialog, 'UpdateSettings', function(self, systemFrame)
-		if lib.hookVersion == MINOR then
+		if lib.hookVersion == MINOR and systemFrame == self.attachedToSystem then
 			local systemID = systemFrame.system
 			local subSystemID = systemFrame.systemIndex
 			local defaultSystemSettings = lib.defaultSystemSettingsToRemove[systemID]
