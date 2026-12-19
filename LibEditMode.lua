@@ -1143,10 +1143,10 @@ Example:
 
 ```lua
 -- Hides the orientation setting for all action bars.
-LEM:RemoveDefaultSystemSetting(Enum.EditModeSystem.ActionBar, Enum.EditModeActionBarSetting.Orientation)
+LibEditMode:RemoveDefaultSystemSetting(Enum.EditModeSystem.ActionBar, Enum.EditModeActionBarSetting.Orientation)
 
 -- Hides the hide bar art setting for the main action bar only.
-LEM:RemoveDefaultSystemSetting(Enum.EditModeSystem.ActionBar, Enum.EditModeActionBarSetting.HideBarArt, Enum.EditModeActionBarSystemIndices.MainBar)
+LibEditMode:RemoveDefaultSystemSetting(Enum.EditModeSystem.ActionBar, Enum.EditModeActionBarSetting.HideBarArt, Enum.EditModeActionBarSystemIndices.MainBar)
 --]]
 function lib:RemoveDefaultSystemSetting(systemID, setting, subSystemID)
 	if type(systemID) ~= 'number' then
