@@ -1134,6 +1134,12 @@ LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.ActionBar, Enum.EditModeActi
 LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.ActionBar, Enum.EditModeActionBarSetting.HideBarArt, Enum.EditModeActionBarSystemIndices.MainBar)
 --]]
 function lib:RemoveDefaultSystemSettings(systemID, setting, subSystemID)
+	if type(systemID) ~= 'number' then
+		error('systemID must be a number', 2)
+	elseif type(setting) ~= 'number' then
+		error('setting must be a number', 2)
+	end
+
 	if subSystemID then
 		if not lib.defaultSubSystemSettingsToRemove[systemID] then
 			lib.defaultSubSystemSettingsToRemove[systemID] = {}
