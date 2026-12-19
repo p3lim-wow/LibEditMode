@@ -1129,7 +1129,7 @@ function lib:AddSystemSettingsButtons(systemID, buttons, subSystemID)
 	onEditModeChanged(nil, C_EditMode.GetLayouts()) -- introduces a little latency
 end
 
---[[ LibEditMode:RemoveDefaultSystemSettings(_systemID, setting[, subSystemID]_) ![](https://img.shields.io/badge/function-blue)
+--[[ LibEditMode:RemoveDefaultSystemSetting(_systemID, setting[, subSystemID]_) ![](https://img.shields.io/badge/function-blue)
 Hide a setting from a Blizzard system's dialog in the Edit Mode.
 
 * `systemID`: the ID of a system registered with the Edit Mode. See [`Enum.EditModeSystem`](https://warcraft.wiki.gg/wiki/EDIT_MODE_LAYOUTS_UPDATED).
@@ -1143,12 +1143,12 @@ Example:
 
 ```lua
 -- Hides the orientation setting for all action bars.
-LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.ActionBar, Enum.EditModeActionBarSetting.Orientation)
+LEM:RemoveDefaultSystemSetting(Enum.EditModeSystem.ActionBar, Enum.EditModeActionBarSetting.Orientation)
 
 -- Hides the hide bar art setting for the main action bar only.
-LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.ActionBar, Enum.EditModeActionBarSetting.HideBarArt, Enum.EditModeActionBarSystemIndices.MainBar)
+LEM:RemoveDefaultSystemSetting(Enum.EditModeSystem.ActionBar, Enum.EditModeActionBarSetting.HideBarArt, Enum.EditModeActionBarSystemIndices.MainBar)
 --]]
-function lib:RemoveDefaultSystemSettings(systemID, setting, subSystemID)
+function lib:RemoveDefaultSystemSetting(systemID, setting, subSystemID)
 	if type(systemID) ~= 'number' then
 		error('systemID must be a number', 2)
 	elseif type(setting) ~= 'number' then
