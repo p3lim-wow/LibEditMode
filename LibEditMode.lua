@@ -539,9 +539,14 @@ local function onEditModeChanged(_, layoutInfo, refreshLayouts)
 			securecallfunction(callback, layoutNames[activeLayout], activeLayout)
 		end
 
-		-- update dialog
-		if internal.dialog and internal.dialog.selection and internal.dialog:IsVisible() then
-			internal.dialog:Update(internal.dialog.selection)
+		-- update dialog, or hide it if the layout callbacks hid the selected frame
+		local dialog = internal.dialog
+		if dialog and dialog.selection and dialog:IsVisible() then
+			if dialog.selection.parent:IsVisible() then
+				dialog:Update(dialog.selection)
+			else
+				dialog:Hide() -- also resets the selection through the OnHide hook
+			end
 		end
 
 		-- TODO: we should update the position of the button here, let the user not deal with that
